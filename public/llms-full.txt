@@ -2,7 +2,7 @@
 
 wcli, short for Withings CLI, is an agent-first command line tool and MCP server for the Withings Health Data API. The command is called `wcli` because it is quick to type; the project and its GitHub repository keep the name `withings`. A Withings scale, blood pressure monitor, sleep mat, or watch already keeps a record of your body over time. wcli hands that record to an AI agent (Claude, Codex, or any MCP client) as JSON it can parse, never prose it has to guess at.
 
-- Version: v0.2.1
+- Version: v0.3.0
 - License: Apache-2.0
 - Command: `wcli`
 - Platforms: macOS, Linux, Windows
@@ -11,7 +11,7 @@ wcli, short for Withings CLI, is an agent-first command line tool and MCP server
 
 Unofficial project. wcli is an independent, open-source CLI for the Withings Health Data API. It is not affiliated with, endorsed by, or sponsored by Withings. "Withings" is a trademark of its owner and is used here only to describe interoperability with the Withings API. This is not a medical device and does not give medical advice.
 
-Status: v0.2.1 is verified against Withings' published OpenAPI document and a strict local fake server. It has not yet been verified against a live Withings account, and the partner-only commands have not been run against a partner account.
+Status: v0.3.0 is verified against Withings' published OpenAPI document and a strict local fake server. It has not yet been verified against a live Withings account, and the partner-only commands have not been run against a partner account.
 
 Note for agents: run `wcli schema --summary` on the installed binary and treat the schema as the source of truth for command and flag names.
 
@@ -50,28 +50,50 @@ The command was called `withings` before v0.2.0 and there is no alias: if you in
 
 ## Data: the whole Withings API, as commands
 
-Seven decoded commands cover everyday data. They read Measure Getmeas (or the User service) and return one record per value with the unit already applied:
+Seventeen decoded commands cover every personal reading. They add a name beside every code Withings documents (workout category, sleep state, device model, AFib result, attribution) and keep the number, give times as RFC 3339, put the unit in the record, and turn objects keyed by epoch seconds into lists sorted by time. Every Withings service action is also a raw command, `wcli <service> <action>`, the fallback that prints Withings' response body unchanged with the vendor's parameter names as flags (`--startdateymd`, `--data-fields`, and so on). Each data area below leads with its decoded command and names the raw command it reads.
 
-- `wcli weight`: weight history in kilograms.
-- `wcli body`: body composition from the scale (weight, fat ratio, fat mass, fat-free mass, muscle mass, bone mass, hydration, and more). It asks for all 16 readings Withings lists for the BodyFit scale, and segment readings come limb by limb with a `position_name` such as `left_arm`.
-- `wcli bp`: systolic and diastolic blood pressure and pulse.
+Scale: weight and body composition (raw: `wcli measure getmeas`)
+
+- `wcli weighins`: one record per step on the scale. The measure groups a weigh-in arrives as are merged, readings are keyed by name with value and unit, and segment readings are nested by limb (`right_arm`, `left_arm`, `right_leg`, `left_leg`, `torso`).
+- `wcli weight`: weight history in kilograms, one record per value.
+- `wcli body`: body composition, one record per value (weight, fat ratio, fat mass, fat-free mass, muscle mass, bone mass, hydration, and more). It asks for all 16 readings Withings lists for the BodyFit scale, and segment readings carry a `position_name` such as `left_arm`.
 - `wcli measures`: any measure types, chosen with `--types` (keys such as `weight,fat_ratio,spo2,temperature`, or numeric ids). Default: all types.
-- `wcli devices`: User v2, Getdevice. Devices with model, type, battery, and last sync.
-- `wcli goals`: User v2, Getgoals. Daily steps, sleep duration, and target weight.
+
+Blood pressure and vitals (raw: `wcli measure getmeas`, `wcli heart list`, `wcli heart get`, `wcli stetho list`, `wcli stetho get`)
+
+- `wcli bp`: systolic and diastolic blood pressure and pulse. SpO2 and temperature come through `wcli measures --types`.
+- `wcli ecg`: ECG recordings with the atrial fibrillation result named (`afib_name`), heart rate, and blood pressure where the device records it.
+- `wcli ecg-signal --signalid <id>`: one ECG waveform with its sampling rate, duration, wear position, and device named.
+- `wcli stethoscope`: stethoscope recordings, each with its time and signal id.
+- `wcli stethoscope-signal --signalid <id>`: the audio samples of one recording, their encoding and rate, and the chest position named.
+
+Sleep (raw: `wcli sleep getsummary`, `wcli sleep get`)
+
+- `wcli nights`: one record per night: durations in seconds, score, heart and breathing rates, and `night_events` as a list in time order.
+- `wcli sleep-stages`: the stages of a night in order, each with a `state_name` (`awake`, `light`, `deep`, `rem`, ...) and its heart rate, breathing, and movement samples as timestamped lists. At most 24 hours per call.
+
+Activity and workouts (raw: `wcli measure getactivity`, `wcli measure getintradayactivity`, `wcli measure getworkouts`)
+
+- `wcli activity`: one record per day: steps, distance, elevation, calories, active time, heart rate zones.
+- `wcli intraday`: samples (steps, heart rate, SpO2, HRV, and more) as a list sorted by time. At most 24 hours per call.
+- `wcli workouts`: workouts with the activity named (`category_name`), start, end, duration, and every metric.
+
+Account (raw: `wcli user getdevice`, `wcli user getgoals`)
+
+- `wcli devices`: devices with model, type, battery, and last sync.
+- `wcli goals`: daily steps, sleep duration, and target weight.
 - `wcli whoami`: user id, scopes, and demo flag from the stored credentials. No network call.
 
-Flags on `measures`, `weight`, `body`, and `bp`: `--start`, `--end`, `--last-update`, `--latest`, `--category`, `--offset`, `--all` (plus `--types` on `measures`). The default window is the last 30 days.
+Flags. `measures`, `weight`, `body`, `bp`, and `weighins` take `--start`, `--end`, `--last-update`, `--latest`, `--category`, `--offset`, `--units`, and `--all` (plus `--types` on `measures` and `weighins`); their default window is the last 30 days. `activity`, `workouts`, and `nights` take `--start`, `--end`, `--last-update`, `--offset`, `--units`, and `--all`, and default to the last 7 days. `intraday` and `sleep-stages` take `--start`, `--end`, and `--all` (`intraday` also `--units`). `ecg` and `stethoscope` take `--start`, `--end`, `--offset`, and `--all`. `wcli schema <command>` has the full list for each.
 
-Every Withings service action is also a raw command, `wcli <service> <action>`, that prints Withings' response body unchanged. Flag names are the vendor's parameter names (`--startdateymd`, `--data-fields`, and so on). The everyday ones:
+Units. `--units imperial` on `measures`, `weight`, `body`, `bp`, `weighins`, and `goals` converts kg to lb, m to in, and °C to °F, and keeps the metric value in `metric`. On `activity`, `intraday`, `workouts`, and `nights` it adds an imperial key beside each distance and temperature and keeps the metric one.
 
-- `wcli measure getmeas`: Measure, Getmeas. Measures as raw value and unit groups.
-- `wcli measure getactivity`: Measure v2, Getactivity. Daily steps, distance, elevation, calories, heart rate zones.
-- `wcli measure getintradayactivity`: Measure v2, Getintradayactivity. High-frequency activity data, at most 24 hours per call.
-- `wcli measure getworkouts`: Measure v2, Getworkouts. Workout summaries.
-- `wcli sleep get`: Sleep v2, Get. High-frequency sleep data with sleep stages, at most 24 hours per call.
-- `wcli sleep getsummary`: Sleep v2, Getsummary. One summary per night.
-- `wcli heart list`, `wcli heart get`: Heart v2. ECG recordings with AFib classification, and the signal of one recording (`--signalid`).
-- `wcli stetho list`, `wcli stetho get`: Stetho v2. Stethoscope recordings, and the audio signal of one recording.
+Ambiguous weigh-ins. When a scale could not tell which user it measured, the record carries `"ambiguous": true` and `"attrib_name": "device_ambiguous"`, and the page carries a `warnings` entry that lists the `grpid`s and names the command that confirms or rejects one (`wcli measure confirmuser --grpid <grpid> --is-confirmed=true|false`, which writes to Withings and is a partner-plan operation). Do not report such a reading as the user's until it is confirmed.
+
+Device coverage. A test in the CLI repository fails unless every reading in Withings' per-device table (27 devices) is reachable through a decoded command and comes back named.
+
+Raw only:
+
 - `wcli notify subscribe | list | get | update | revoke`: Notify. Notification (webhook) subscriptions for new data.
 
 Local commands:
@@ -86,7 +108,7 @@ In all there are 63 raw commands across 16 services. 22 work with any self-serve
 
 Reading data changes nothing. Commands that change something at Withings carry `"mutating": true` in the schema. For an ordinary app those are `notify subscribe`, `notify update`, `notify revoke`, `oauth2 revoke`, and `oauth2 requesttoken`.
 
-Example (example data, not a real reading; the response is abridged, the real one also carries `type`, `grpid`, `deviceid`, `category`, `attrib`, `offset`, `timezone`, `updatetime`, and `window`):
+Example (example data, not a real reading; the response is abridged, the real one also carries `type`, `grpid`, `deviceid`, `category`, `attrib`, `attrib_name`, `ambiguous`, `offset`, `timezone`, `updatetime`, `window`, and `units`):
 
 ```sh
 $ wcli weight --latest --pretty
@@ -106,15 +128,15 @@ Withings sends each measure as value times 10 to the power of unit. The decoded 
 More examples of the command shape:
 
 ```sh
-wcli weight --latest
-wcli body --start 2026-11-01
+wcli weighins --latest
+wcli body --units imperial
 wcli bp --latest
 wcli measures --types weight,fat_ratio --start 2026-11-01 --end 2026-11-30
-wcli heart list
-wcli sleep getsummary
-wcli sleep get --startdate 2026-11-29
-wcli measure getactivity --startdateymd 2026-11-01
-wcli measure getworkouts --all
+wcli ecg
+wcli nights --start 2026-11-01
+wcli sleep-stages
+wcli activity --start 2026-11-01
+wcli workouts --all
 ```
 
 ## The agent contract
@@ -128,7 +150,7 @@ A language model is the primary user, so the interface is a contract instead of 
 5. Secrets stay out of the context window. OAuth tokens and your client secret live in the operating system keyring (macOS Keychain, Windows Credential Manager, Secret Service on Linux), or in an encrypted file where no keyring is reachable. The 3-hour access token is refreshed for you, and the managed commands never print a token. For a script, the `WITHINGS_TOKEN` environment variable supplies an access token directly; it is used as-is and never refreshed.
 6. stderr is sanitized. Progress and a readable copy of any error go to stderr, stripped of ANSI escapes, bidi and zero-width characters. An agent never needs to parse it to know whether a call worked.
 7. A dry run for every raw command. `--dry-run` validates the flags, prints the exact request with secrets redacted, and sends nothing. It needs no credentials. The decoded commands are read-only and have no `--dry-run`.
-8. The awkward parts of the API, handled once. Withings answers every call with HTTP 200 and a status number in the body, encodes measures as value times 10 to the power of unit, wants epoch seconds on some endpoints and `YYYY-MM-DD` on others, and returns almost nothing for activity and sleep unless you name the fields. The CLI maps the status to the error envelope, decodes the measures, accepts `YYYY-MM-DD`, RFC 3339, or unix seconds on any date flag, and asks for every documented field by default. The endpoints limited to 24 hours per call refuse a longer window instead of silently dropping data; `--all` walks it in 24-hour chunks.
+8. The awkward parts of the API, handled once. Withings answers every call with HTTP 200 and a status number in the body, encodes measures as value times 10 to the power of unit, wants epoch seconds on some endpoints and `YYYY-MM-DD` on others, keys intraday and sleep series by epoch seconds, and returns almost nothing for activity and sleep unless you name the fields. The CLI maps the status to the error envelope, decodes the measures, accepts `YYYY-MM-DD`, RFC 3339, or unix seconds on any date flag, returns those series as lists sorted by time, and asks for every documented field by default. The endpoints limited to 24 hours per call refuse a longer window instead of silently dropping data; `--all` walks it in 24-hour chunks.
 
 ### Error envelope
 
@@ -181,7 +203,7 @@ $ wcli notify subscribe --appli 1 --callbackurl https://example.com/hook --dry-r
   "headers": {
     "Authorization": "Bearer <redacted>",
     "Content-Type": "application/x-www-form-urlencoded",
-    "User-Agent": "withings-cli/0.2.1"
+    "User-Agent": "withings-cli/0.3.0"
   },
   "params": {
     "action": "subscribe",

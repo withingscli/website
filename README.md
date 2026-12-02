@@ -167,6 +167,10 @@ When a new wcli version ships, update:
 - `softwareVersion` in the JSON-LD block in `public/index.html`
 - the version lines in `public/llms.txt` and `public/llms-full.txt`
 - `<lastmod>` dates in `public/sitemap.xml`
+- the decoded-command count ("Seventeen decoded commands" as of v0.3.0; it
+  is the "Decoded data" group of `wcli --help`) and the channel copy, where
+  each data area leads with its decoded command and names the raw one as the
+  fallback
 - any command, flag, count, exit code or JSON example that changed. Check
   them against `wcli schema --summary`, `wcli schema <command>`,
   `--dry-run` output and `wcli mcp serve --help` from the new binary, in

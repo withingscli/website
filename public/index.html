@@ -30,7 +30,7 @@
   "alternateName": "Withings CLI",
   "applicationCategory": "DeveloperApplication",
   "operatingSystem": "macOS, Linux, Windows",
-  "softwareVersion": "0.2.1",
+  "softwareVersion": "0.3.0",
   "url": "https://withingscli.com",
   "downloadUrl": "https://github.com/withingscli/withings/releases",
   "codeRepository": "https://github.com/withingscli/withings",
@@ -254,7 +254,7 @@
   thead th { font: 500 11.5px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
   td:first-child { white-space: nowrap; }
   td.num { font: 500 14px var(--mono); color: var(--accent); }
-  .codes td:nth-child(2) { white-space: nowrap; }
+  .codes td:nth-child(2), .coverage td:nth-child(2) { white-space: nowrap; }
   .note { font-size: 14px; color: var(--muted); margin: 14px 2px 0; }
 
   .contract { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; counter-reset: c; }
@@ -339,7 +339,7 @@
 <div class="hero">
   <div class="wrap hero-grid">
     <div>
-      <div class="label"><b>v0.2.1</b> &middot; Apache-2.0 &middot; CLI + MCP server</div>
+      <div class="label"><b>v0.3.0</b> &middot; Apache-2.0 &middot; CLI + MCP server</div>
       <h1>Every reading, <strong>on the record</strong> for your agent.</h1>
       <p class="lede"><code>wcli</code>, short for Withings CLI, is an agent-first command line tool and MCP server for the Withings Health Data API. Your scale, blood pressure cuff, sleep mat and watch already keep a record of your body over time. This hands that record to an AI agent as JSON it can parse, never prose it has to guess at.</p>
       <div class="cmd">
@@ -385,7 +385,7 @@
         <div class="label"><b>Data</b> &middot; four channels, one record</div>
         <h2>The whole Withings API, <strong>as commands</strong>.</h2>
       </div>
-      <p>Seven decoded commands cover everyday data: <code>weight</code>, <code>body</code>, <code>bp</code>, <code>measures</code>, <code>devices</code>, <code>goals</code> and <code>whoami</code>. Every Withings service action is also a raw command, <code>wcli &lt;service&gt; &lt;action&gt;</code>. An agent never has to remember any of them, because <code>wcli schema</code> lists every command, flag and exit code that the installed binary really has.</p>
+      <p>Seventeen decoded commands cover every personal reading, from <code>weighins</code> and <code>bp</code> to <code>nights</code>, <code>workouts</code> and <code>ecg</code>. They add a name beside every code Withings documents (workout category, sleep state, device model, AFib result, attribution), give times as RFC 3339 and turn objects keyed by epoch seconds into lists sorted by time. Every Withings service action is also a raw command, <code>wcli &lt;service&gt; &lt;action&gt;</code>, the fallback that prints Withings' body unchanged. An agent never has to remember any of them, because <code>wcli schema</code> lists every command, flag and exit code that the installed binary really has.</p>
     </div>
 
     <div class="channels">
@@ -393,71 +393,72 @@
         <div class="ch-body">
           <div class="label"><b>CH I</b> &middot; scale</div>
           <h3>Weight and body composition</h3>
-          <p>Weight, fat ratio, fat mass, fat-free mass, muscle mass, bone mass and hydration, decoded to one record per value with the unit already applied. <code>wcli body</code> asks for all 16 readings Withings lists for the BodyFit scale, and segment readings come limb by limb with a <code>position_name</code> such as <code>left_arm</code>.</p>
+          <p><code>wcli weighins</code> returns one record per step on the scale: the measure groups it arrives as are merged, readings are keyed by name, and segment readings are nested by limb (<code>left_arm</code>, <code>torso</code>). <code>weight</code> and <code>body</code> give one record per value; <code>body</code> asks for all 16 readings Withings lists for the BodyFit scale. A weigh-in the scale could not attribute is flagged <code>ambiguous</code>. Raw: <code>measure getmeas</code>.</p>
         </div>
         <svg viewBox="0 0 400 96" preserveAspectRatio="none" aria-hidden="true"><path class="g" d="M0 48H400"/><polyline class="t" points="0,22 36,26 72,20 108,34 144,30 180,44 216,40 252,56 288,52 324,66 360,62 400,74"/></svg>
-        <pre><span class="p">$</span> wcli weight --latest
-<span class="p">$</span> wcli body --start 2026-11-01</pre>
+        <pre><span class="p">$</span> wcli weighins --latest
+<span class="p">$</span> wcli body --units imperial</pre>
       </article>
 
       <article class="ch">
         <div class="ch-body">
           <div class="label"><b>CH II</b> &middot; cuff, watch, thermometer</div>
           <h3>Blood pressure and vitals</h3>
-          <p>Systolic and diastolic pressure with pulse from <code>bp</code>, SpO2 and temperature through <code>measures --types</code>, plus ECG recordings and their signals from the heart service.</p>
+          <p>Systolic and diastolic pressure with pulse from <code>bp</code>, SpO2 and temperature through <code>measures --types</code>. <code>wcli ecg</code> lists ECG recordings with the AFib result named, and <code>ecg-signal</code> returns one waveform with its sampling rate; <code>stethoscope</code> does the same for chest recordings. Raw: <code>heart list</code>, <code>heart get</code>, <code>stetho list</code>, <code>stetho get</code>.</p>
         </div>
         <svg viewBox="0 0 400 96" preserveAspectRatio="none" aria-hidden="true"><path class="g" d="M0 48H400"/><path class="t" d="M0 56h40l8-5 8 5h14l5 8 9-52 9 62 6-18h18l10-9 10 9h44l8-5 8 5h14l5 8 9-52 9 62 6-18h18l10-9 10 9h44l8-5 8 5h14l5 8 9-52 9 62 6-18h13"/></svg>
         <pre><span class="p">$</span> wcli bp --latest
-<span class="p">$</span> wcli heart list</pre>
+<span class="p">$</span> wcli ecg</pre>
       </article>
 
       <article class="ch">
         <div class="ch-body">
           <div class="label"><b>CH III</b> &middot; sleep mat, watch</div>
           <h3>Sleep</h3>
-          <p>One summary per night (durations, stages, heart rate, breathing) and the high-frequency series with sleep stages, 24 hours per call.</p>
+          <p><code>wcli nights</code> returns one record per night: durations in seconds, score, heart and breathing rates, and the night's events in time order. <code>wcli sleep-stages</code> returns the stages in order, each named (<code>light</code>, <code>deep</code>, <code>rem</code>) with its samples as timestamped lists, 24 hours per call. Raw: <code>sleep getsummary</code>, <code>sleep get</code>.</p>
         </div>
         <svg viewBox="0 0 400 96" preserveAspectRatio="none" aria-hidden="true"><path class="g" d="M0 48H400"/><path class="b" d="M0 14H400V82H0z" opacity="0"/><path class="t" d="M0 18h22v24h30v36h46V42h34V24h28v18h40v36h38V42h30V24h44v18h36v36h30V42h22V18"/></svg>
-        <pre><span class="p">$</span> wcli sleep getsummary
-<span class="p">$</span> wcli sleep get --startdate 2026-11-29</pre>
+        <pre><span class="p">$</span> wcli nights --start 2026-11-01
+<span class="p">$</span> wcli sleep-stages</pre>
       </article>
 
       <article class="ch">
         <div class="ch-body">
           <div class="label"><b>CH IV</b> &middot; watch, tracker</div>
           <h3>Activity and workouts</h3>
-          <p>Daily totals for steps, distance and calories, high-frequency samples within a day, and workout summaries.</p>
+          <p><code>wcli activity</code> returns one record per day (steps, distance, calories, active time, heart rate), <code>wcli intraday</code> the samples within a day as a time-ordered list, and <code>wcli workouts</code> each workout with its activity named, start, end and duration. Raw: <code>measure getactivity</code>, <code>measure getintradayactivity</code>, <code>measure getworkouts</code>.</p>
         </div>
         <svg viewBox="0 0 400 96" preserveAspectRatio="none" aria-hidden="true"><path class="g" d="M0 82H400"/><g class="f"><rect x="14" y="50" width="20" height="32"/><rect x="48" y="38" width="20" height="44"/><rect x="82" y="58" width="20" height="24"/><rect x="116" y="26" width="20" height="56"/><rect x="150" y="44" width="20" height="38"/><rect x="184" y="16" width="20" height="66"/><rect x="218" y="62" width="20" height="20"/><rect x="252" y="40" width="20" height="42"/><rect x="286" y="30" width="20" height="52"/><rect x="320" y="52" width="20" height="30"/><rect x="354" y="22" width="20" height="60"/></g><path class="t2" d="M0 34H400" stroke-dasharray="5 5"/></svg>
-        <pre><span class="p">$</span> wcli measure getactivity --startdateymd 2026-11-01
-<span class="p">$</span> wcli measure getworkouts --all</pre>
+        <pre><span class="p">$</span> wcli activity --start 2026-11-01
+<span class="p">$</span> wcli workouts --all</pre>
       </article>
     </div>
 
     <div style="height:28px"></div>
     <div class="table-wrap">
-      <table>
+      <table class="coverage">
         <caption class="label">Coverage &middot; the everyday commands, as reported by <b>wcli schema</b></caption>
-        <thead><tr><th scope="col">Command</th><th scope="col">Withings service</th><th scope="col">What comes back</th></tr></thead>
+        <thead><tr><th scope="col">Decoded command</th><th scope="col">Raw fallback</th><th scope="col">What comes back</th></tr></thead>
         <tbody>
-          <tr><td><code>wcli weight</code> &middot; <code>body</code> &middot; <code>bp</code> &middot; <code>measures</code></td><td>Measure &middot; Getmeas, decoded</td><td>One record per value with the unit applied: weight, body composition, blood pressure, pulse, SpO2, temperature and the other measure types</td></tr>
-          <tr><td><code>wcli measure getmeas</code></td><td>Measure &middot; Getmeas</td><td>The same measures as raw value and unit groups</td></tr>
-          <tr><td><code>wcli measure getactivity</code></td><td>Measure v2 &middot; Getactivity</td><td>Daily steps, distance, elevation, calories, heart rate zones</td></tr>
-          <tr><td><code>wcli measure getintradayactivity</code></td><td>Measure v2 &middot; Getintradayactivity</td><td>High-frequency activity data, at most 24 hours per call</td></tr>
-          <tr><td><code>wcli measure getworkouts</code></td><td>Measure v2 &middot; Getworkouts</td><td>Workout summaries</td></tr>
-          <tr><td><code>wcli sleep get</code></td><td>Sleep v2 &middot; Get</td><td>High-frequency sleep data with sleep stages, at most 24 hours per call</td></tr>
-          <tr><td><code>wcli sleep getsummary</code></td><td>Sleep v2 &middot; Getsummary</td><td>One summary per night</td></tr>
-          <tr><td><code>wcli heart list</code> &middot; <code>heart get</code></td><td>Heart v2 &middot; List, Get</td><td>ECG recordings with AFib classification, and the signal of one recording</td></tr>
-          <tr><td><code>wcli stetho list</code> &middot; <code>stetho get</code></td><td>Stetho v2 &middot; List, Get</td><td>Stethoscope recordings, and the audio signal of one recording</td></tr>
-          <tr><td><code>wcli devices</code></td><td>User v2 &middot; Getdevice, decoded</td><td>Devices with model, type, battery and last sync</td></tr>
-          <tr><td><code>wcli goals</code></td><td>User v2 &middot; Getgoals, decoded</td><td>Daily steps, sleep duration and target weight</td></tr>
-          <tr><td><code>wcli notify subscribe</code> &middot; <code>list</code> &middot; <code>get</code> &middot; <code>update</code> &middot; <code>revoke</code></td><td>Notify</td><td>Notification (webhook) subscriptions for new data</td></tr>
+          <tr><td><code>wcli weighins</code></td><td><code>measure getmeas</code></td><td>One record per weigh-in, its measure groups merged, with every reading keyed by name and segments nested by limb</td></tr>
+          <tr><td><code>wcli weight</code> &middot; <code>body</code> &middot; <code>bp</code> &middot; <code>measures</code></td><td><code>measure getmeas</code></td><td>One record per value with the unit applied: weight, body composition, blood pressure, pulse, SpO2, temperature and the other measure types</td></tr>
+          <tr><td><code>wcli activity</code></td><td><code>measure getactivity</code></td><td>One record per day: steps, distance, elevation, calories, active time, heart rate zones</td></tr>
+          <tr><td><code>wcli intraday</code></td><td><code>measure getintradayactivity</code></td><td>Samples (steps, heart rate, SpO2, HRV) as a list sorted by time, at most 24 hours per call</td></tr>
+          <tr><td><code>wcli workouts</code></td><td><code>measure getworkouts</code></td><td>Workouts with the activity named, start, end, duration and every metric</td></tr>
+          <tr><td><code>wcli nights</code></td><td><code>sleep getsummary</code></td><td>One record per night: durations, score, heart and breathing rates, events</td></tr>
+          <tr><td><code>wcli sleep-stages</code></td><td><code>sleep get</code></td><td>The stages of a night in order, each named, with heart rate, breathing and movement samples as lists; at most 24 hours per call</td></tr>
+          <tr><td><code>wcli ecg</code> &middot; <code>ecg-signal</code></td><td><code>heart list</code> &middot; <code>heart get</code></td><td>ECG recordings with the AFib result named, and one waveform with its sampling rate, duration and wear position</td></tr>
+          <tr><td><code>wcli stethoscope</code> &middot; <code>stethoscope-signal</code></td><td><code>stetho list</code> &middot; <code>stetho get</code></td><td>Stethoscope recordings, and the audio samples of one with their encoding, rate and chest position</td></tr>
+          <tr><td><code>wcli devices</code></td><td><code>user getdevice</code></td><td>Devices with model, type, battery and last sync</td></tr>
+          <tr><td><code>wcli goals</code></td><td><code>user getgoals</code></td><td>Daily steps, sleep duration and target weight</td></tr>
+          <tr><td><code>wcli notify subscribe</code> &middot; <code>list</code> &middot; <code>get</code> &middot; <code>update</code> &middot; <code>revoke</code></td><td>Raw only</td><td>Notification (webhook) subscriptions for new data</td></tr>
           <tr><td><code>wcli whoami</code> &middot; <code>auth</code> &middot; <code>doctor</code> &middot; <code>schema</code> &middot; <code>mcp serve</code></td><td>Local</td><td>Who is logged in, login, diagnostics, the JSON manifest, the MCP server</td></tr>
         </tbody>
       </table>
     </div>
-    <p class="note">Service names are the ones in the <a href="https://developer.withings.com/api-reference">Withings API reference</a>. In all there are 63 raw commands across 16 services: 22 work with any self-serve developer app, and 41 are partner-only, for companies with a Withings contract (anyone else gets a <code>forbidden</code> error, exit code 8). Reading data changes nothing. The commands that do change something at Withings are marked <code>mutating</code> in the schema; for an ordinary app those are <code>notify subscribe</code>, <code>notify update</code>, <code>notify revoke</code>, <code>oauth2 revoke</code> and <code>oauth2 requesttoken</code>.</p>
-    <p class="note">Status: v0.2.1 is verified against Withings' published OpenAPI document and a strict local fake server. It has not yet been verified against a live Withings account, and the partner-only commands have not been run against a partner account.</p>
+    <p class="note">A decoded record keeps every number Withings sent and adds the name beside it. <code>--units imperial</code> on the decoded measure commands converts kg to lb, m to in and &deg;C to &deg;F and keeps the metric value in <code>metric</code>. A page holding an ambiguous weigh-in carries a <code>warnings</code> entry naming the command that confirms or rejects it. A test in the CLI repository fails unless every reading in Withings' per-device table (27 devices) is reachable through a decoded command and comes back named.</p>
+    <p class="note">Raw commands are named after the services in the <a href="https://developer.withings.com/api-reference">Withings API reference</a>. In all there are 63 raw commands across 16 services: 22 work with any self-serve developer app, and 41 are partner-only, for companies with a Withings contract (anyone else gets a <code>forbidden</code> error, exit code 8). Reading data changes nothing. The commands that do change something at Withings are marked <code>mutating</code> in the schema; for an ordinary app those are <code>notify subscribe</code>, <code>notify update</code>, <code>notify revoke</code>, <code>oauth2 revoke</code> and <code>oauth2 requesttoken</code>.</p>
+    <p class="note">Status: v0.3.0 is verified against Withings' published OpenAPI document and a strict local fake server. It has not yet been verified against a live Withings account, and the partner-only commands have not been run against a partner account.</p>
   </div>
 </section>
 
@@ -525,7 +526,7 @@
   <span class="k">"headers"</span>: {
     <span class="k">"Authorization"</span>: <span class="s">"Bearer &lt;redacted&gt;"</span>,
     <span class="k">"Content-Type"</span>: <span class="s">"application/x-www-form-urlencoded"</span>,
-    <span class="k">"User-Agent"</span>: <span class="s">"withings-cli/0.2.1"</span>
+    <span class="k">"User-Agent"</span>: <span class="s">"withings-cli/0.3.0"</span>
   },
   <span class="k">"params"</span>: {
     <span class="k">"action"</span>: <span class="s">"subscribe"</span>,
@@ -536,8 +537,8 @@
       </div>
       <div>
         <h3>The awkward parts of the API, handled once</h3>
-        <p>Withings answers every call with HTTP 200 and a status number in the body, encodes measures as value &times; 10^unit, wants epoch seconds on some endpoints and <code>YYYY-MM-DD</code> on others, and returns almost nothing for activity and sleep unless you name the fields.</p>
-        <p>The CLI maps the status to the error envelope, decodes the measures, accepts <code>YYYY-MM-DD</code>, RFC 3339 or unix seconds on any date flag, and asks for every documented field by default. The endpoints limited to 24 hours per call refuse a longer window instead of silently dropping data; <code>--all</code> walks it in 24-hour chunks.</p>
+        <p>Withings answers every call with HTTP 200 and a status number in the body, encodes measures as value &times; 10^unit, wants epoch seconds on some endpoints and <code>YYYY-MM-DD</code> on others, keys intraday and sleep series by epoch seconds, and returns almost nothing for activity and sleep unless you name the fields.</p>
+        <p>The CLI maps the status to the error envelope, decodes the measures, accepts <code>YYYY-MM-DD</code>, RFC 3339 or unix seconds on any date flag, returns those series as lists sorted by time, and asks for every documented field by default. The endpoints limited to 24 hours per call refuse a longer window instead of silently dropping data; <code>--all</code> walks it in 24-hour chunks.</p>
       </div>
     </div>
 

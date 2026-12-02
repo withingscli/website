@@ -65,14 +65,18 @@ withingscli.com + www.
   `withings-cli/<version>` User-Agent keep the old name; do not rename them.
 - Product facts come from the withings repo (`wcli schema`, README,
   CHANGELOG). Never describe flags or commands the CLI doesn't report.
-- The copy was reconciled against wcli v0.2.1 on 2026-12-02. Any JSON
+- The copy was reconciled against wcli v0.3.0 on 2026-12-02. Any JSON
   shown on the page is either real output of the binary (`--dry-run`, the
   no-credentials error envelope) and says so, or an abridged response shape
   labelled as example data. Keep that distinction when editing.
+- Each data area (the four channels, the coverage table, the data section
+  of `llms-full.txt`) leads with its decoded command and names the raw
+  `wcli <service> <action>` command as the fallback. The decoded-command
+  count (seventeen in v0.3.0) is the "Decoded data" group of `wcli --help`.
 - Do not state exact MCP tool counts; describe the gating (read-only by
   default, `--allow-write`, `--partner`, token-returning tools never exposed).
 - Status honesty: say what the release was verified against (the vendor
-  OpenAPI document and a fake server for v0.2.1) and do not claim live-account
+  OpenAPI document and a fake server for v0.3.0) and do not claim live-account
   verification until the withings repo does.
 - Keep `index.html`, `llms.txt`, and `llms-full.txt` telling the same story.
   Agents read the text files, humans read the page.
@@ -89,7 +93,8 @@ withingscli.com + www.
 4. `<lastmod>` dates in `sitemap.xml`
 5. Re-check against the new binary, in all three of `index.html`, `llms.txt`
    and `llms-full.txt`: the command table and channel examples
-   (`wcli schema --summary`), the 63 / 16 / 22 / 41 command counts, the
+   (`wcli schema --summary`), the decoded-command count (`wcli --help`,
+   "Decoded data"), the 63 / 16 / 22 / 41 raw command counts, the
    exit-code table (`exit_code_docs` in `wcli schema`), the two real
    outputs (the `wcli weight` no-credentials envelope and the
    `notify subscribe --dry-run` request, whose User-Agent carries the
