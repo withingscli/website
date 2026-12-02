@@ -1,0 +1,65 @@
+# Deploy the withingscli Worker to Cloudflare on every push to main, then
+# smoke-test the live site. Requires the CLOUDFLARE_API_TOKEN repo secret
+# (API Token with "Workers Scripts: Edit" on the owner's account). The account
+# comes from account_id in wrangler.jsonc once pinned there; until then set
+# the CLOUDFLARE_ACCOUNT_ID repository variable.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: https://withingscli.com
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Deploy
+        run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+
+      # The apex can serve a stale edge-cached copy for a minute or two after
+      # a deploy, so retry before failing.
+      - name: Smoke test live site
+        run: |
+          check() {
+            curl -fsS -o /dev/null -D - "$@" https://withingscli.com/ | tr -d '\r'
+          }
+          for i in $(seq 1 10); do
+            html=$(check -H 'Accept: text/html')
+            md=$(check -H 'Accept: text/markdown')
+            if grep -qi '^content-type: text/html' <<<"$html" \
+              && grep -qi '^link: .*rel="describedby"' <<<"$html" \
+              && grep -qi '^content-type: text/markdown' <<<"$md" \
+              && grep -qi '^x-markdown-tokens: [0-9]' <<<"$md"; then
+              echo "live site OK"; exit 0
+            fi
+            echo "attempt $i: not live yet, retrying in 15s"; sleep 15
+          done
+          echo "::error::withingscli.com is not serving markdown negotiation / Link headers"
+          printf 'HTML headers:\n%s\n\nMarkdown headers:\n%s\n' "$html" "$md"
+          exit 1

@@ -1,0 +1,173 @@
+# withings: your body metrics, on the record for your agent
+
+withings is an agent-first command line tool and MCP server for the Withings Health Data API. A Withings scale, blood pressure monitor, sleep mat, or watch already keeps a record of your body over time. withings hands that record to an AI agent (Claude, Codex, or any MCP client) as JSON it can parse, never prose it has to guess at.
+
+- Version: v0.1.0
+- License: Apache-2.0
+- Binary name: `withings`
+- Platforms: macOS, Linux, Windows
+- Website: https://withingscli.com
+- Source: https://github.com/withingscli/withings
+
+Unofficial project. withings is an independent, open-source CLI for the Withings Health Data API. It is not affiliated with, endorsed by, or sponsored by Withings. "Withings" is a trademark of its owner and is used here only to describe interoperability with the Withings API. This is not a medical device and does not give medical advice.
+
+Note for agents: command and flag names in this document are illustrative for v0.1.0. Run `withings schema` on the installed binary and treat its output as the source of truth.
+
+## Install
+
+Homebrew (primary):
+
+```sh
+brew install withingscli/withings/withings
+```
+
+Other ways:
+
+- Download a release binary for macOS, Linux, or Windows from https://github.com/withingscli/withings/releases
+- With Go: `go install github.com/withingscli/withings/cmd/withings@latest`
+
+## Get started
+
+1. Install the binary (above).
+2. Create a Withings developer app. Sign in at https://developer.withings.com/ with your normal Withings account and register an application. Withings gives you a client ID and a client secret. It is free and you do it once.
+3. Log in with `withings auth login`. The command asks for the client ID and secret, tells you the redirect address to register, opens the Withings consent page in your browser, and stores the resulting tokens in your keyring.
+4. Check, then read. `withings doctor` runs a JSON checklist (config, keyring, token, network), each failing check with its own hint. Then ask for data:
+
+```sh
+withings doctor
+withings measures --type weight --pretty
+```
+
+You bring your own Withings developer app, so your data goes from Withings to your machine and nowhere else. There is no hosted service in the middle and no account with this project.
+
+## Data: the whole Withings public API, as commands
+
+Each Withings data service is a subcommand with the same flags for date ranges and paging. Command names are provisional until checked against `withings schema`.
+
+- `withings measures`: Measure, Getmeas. Weight, fat mass, fat ratio, fat-free mass, muscle mass, bone mass, hydration, blood pressure (systolic and diastolic), heart rate, SpO2, temperature.
+- `withings activity`: Measure v2, Getactivity. Daily steps, distance, elevation, calories, heart rate zones.
+- `withings intraday`: Measure v2, Getintradayactivity. High-frequency activity samples within a day.
+- `withings workouts`: Measure v2, Getworkouts. Logged workouts with category, duration, and effort data.
+- `withings sleep`: Sleep v2, Get. Sleep stages and high-resolution series for a night.
+- `withings sleep-summary`: Sleep v2, Getsummary. One summary per night (duration, stages, heart rate, breathing).
+- `withings heart`: Heart v2, List and Get. ECG recordings, and the full signal for one recording.
+- `withings devices`: User v2, Getdevice. Linked devices with model and battery state.
+- `withings goals`: User v2, Getgoals. Step, sleep, and weight goals.
+- `withings notify`: Notify, Subscribe, List, Get, Revoke. Webhook subscriptions for new data.
+- `withings auth login | status | logout`: Manage credentials.
+- `withings doctor`: Onboarding diagnostics as JSON.
+- `withings schema`: Emit the JSON manifest of all commands, flags, and exit codes.
+- `withings mcp serve`: Run the MCP server on stdio.
+
+Fetching data only reads it. The one place the tool changes anything on the Withings side is managing your own webhook subscriptions.
+
+Example (example data, not a real reading):
+
+```sh
+$ withings measures --type weight --pretty
+{
+  "measuregrps": [
+    { "grpid": 5120483311, "date": 1796022720, "category": 1,
+      "measures": [{ "type": 1, "value": 72320, "unit": -3 }] }
+  ],
+  "more": 0, "offset": 0
+}
+```
+
+Withings sends each measure as value times 10 to the power of unit, so `72320` with unit `-3` is 72.32 kg. `date` is a Unix timestamp in seconds.
+
+More examples of the command shape:
+
+```sh
+withings measures --type weight,fat_mass
+withings measures --type systolic,diastolic
+withings heart
+withings sleep-summary --start 2026-11-01
+withings sleep --start 2026-11-29
+withings activity --start 2026-11-01
+withings workouts --all
+```
+
+## The agent contract
+
+A language model is the primary user, so the interface is a contract instead of a display. Six promises hold for every command.
+
+1. stdout is JSON, always. Exactly one of: a single JSON document, an NDJSON stream, or an error envelope. Never a table, a spinner, or a partial line. Pass `--pretty` when a person is reading.
+2. One manifest instead of `--help`. `withings schema` prints every command, flag, argument, output shape, and exit code as JSON, generated from the command tree of the binary that is running. `withings schema measures` scopes it to one command. Load it once at the start of a session.
+3. A typed error envelope. Every failure has the same shape on stdout, and `kind` always agrees with the process exit code.
+4. Streams that say when they are done. `--all` follows pagination and streams one record per line, then exactly one summary line.
+5. Secrets stay out of the context window. OAuth tokens and your client secret live in the operating system keyring (macOS Keychain, Windows Credential Manager, Secret Service on Linux) and are refreshed for you. The model never sees them.
+6. stderr is sanitized. Progress and hints for people go to stderr, stripped of ANSI escapes and invisible control characters. An agent never needs to parse it to know whether a call worked.
+
+### Error envelope
+
+```json
+{"error":{"kind":"auth","code":2,"reason":"token_rejected","message":"...","hint":"run 'withings auth login'"}}
+```
+
+Branch on `.error.kind` or the exit code (they always agree), and read `.error.hint` for the next step.
+
+- 0 ok: success, continue.
+- 1 internal: a bug or something unexpected. Report it as is, do not retry blindly.
+- 2 auth: missing, invalid, or expired credentials. Run `withings auth login`, do not loop.
+- 3 usage: bad flag, argument, or date. Fix the call using `withings schema`.
+- 4 config: config file or keyring problem. Run `withings doctor`.
+- 5 api: Withings rejected the request. Inspect `.error.reason`.
+- 6 network: timeout, DNS, or connection failure. Retry with backoff.
+- 7 ratelimit: too many requests. Wait, then retry.
+
+### NDJSON `--all` contract
+
+```sh
+$ withings measures --type weight --all
+{"grpid":5120483311,"date":1796022720,"measures":[...]}
+{"grpid":5119377026,"date":1795935900,"measures":[...]}
+...
+{"type":"summary","endpoint":"measures","count":84,"ok":true}
+```
+
+The stream always ends with exactly one summary line. If paging fails midway, the summary still arrives, with `"ok":false` and an embedded error envelope. Check `ok` before trusting `count`.
+
+## MCP server
+
+`withings mcp serve` speaks the Model Context Protocol over stdio. Each data command becomes a tool, driven by the same registry as the CLI and the schema manifest, so the three cannot drift apart. A failed tool call returns the same error envelope.
+
+Claude Code:
+
+```sh
+claude mcp add withings -- withings mcp serve
+```
+
+Codex:
+
+```sh
+codex mcp add withings -- withings mcp serve
+```
+
+Any other MCP client:
+
+```json
+{
+  "mcpServers": {
+    "withings": {
+      "command": "withings",
+      "args": ["mcp", "serve"]
+    }
+  }
+}
+```
+
+## Authentication
+
+withings uses the OAuth2 authorization-code flow with your own Withings developer app. `withings auth login` runs the browser consent step and stores tokens in the OS keyring; `withings auth status` reports what is stored; `withings auth logout` removes it. Tokens are refreshed automatically.
+
+## Links
+
+- Website: https://withingscli.com
+- Source and README: https://github.com/withingscli/withings
+- Releases: https://github.com/withingscli/withings/releases
+- Withings developer portal: https://developer.withings.com/
+- Withings API reference: https://developer.withings.com/api-reference
+- Author: https://akeemjenkins.com (Akeem Jenkins, who designed and built withings)
+
+withings is unofficial. It is not affiliated with, endorsed by, or sponsored by Withings. "Withings" is a trademark of its owner.

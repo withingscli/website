@@ -1,0 +1,15 @@
+{
+  "linkset": [
+    {
+      "anchor": "https://withingscli.com/",
+      "service-doc": [
+        { "href": "https://github.com/withingscli/withings#readme", "type": "text/html", "title": "withings README: install, agent setup, commands" },
+        { "href": "https://developer.withings.com/api-reference", "type": "text/html", "title": "Withings Health Data API reference (the upstream API this CLI wraps)" }
+      ],
+      "describedby": [
+        { "href": "https://withingscli.com/llms.txt", "type": "text/plain", "title": "llms.txt index" },
+        { "href": "https://withingscli.com/llms-full.txt", "type": "text/markdown", "title": "Full site content for LLMs" }
+      ]
+    }
+  ]
+}

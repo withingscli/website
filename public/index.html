@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>withings: your body metrics, on the record for your agent</title>
+<meta name="description" content="An agent-first CLI and MCP server for the Withings Health Data API. Weight, body composition, blood pressure, sleep, activity and ECG as JSON an AI agent can read. Unofficial, open source.">
+<meta name="theme-color" content="#fbf4f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#060b09" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://withingscli.com/">
+<meta property="og:title" content="withings: your body metrics, on the record for your agent">
+<meta property="og:description" content="An agent-first CLI and MCP server for the Withings Health Data API. JSON on stdout, a typed error envelope, a built-in MCP server.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://withingscli.com/">
+<meta property="og:image" content="https://withingscli.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="withings: a strip chart of body weight over twelve weeks beside the command that produced it.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://withingscli.com/og.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<!-- AI / agent discovery: llms.txt index and a markdown mirror of this page -->
+<link rel="alternate" type="text/plain" title="withings llms.txt" href="/llms.txt">
+<link rel="alternate" type="text/markdown" title="withings (full text for LLMs)" href="/llms-full.txt">
+<!-- Structured data so LLMs and search engines understand what this is -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "withings",
+  "alternateName": "withings CLI",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "macOS, Linux, Windows",
+  "softwareVersion": "0.1.0",
+  "url": "https://withingscli.com",
+  "downloadUrl": "https://github.com/withingscli/withings/releases",
+  "codeRepository": "https://github.com/withingscli/withings",
+  "license": "https://www.apache.org/licenses/LICENSE-2.0",
+  "description": "An unofficial, agent-first CLI and MCP server for the Withings Health Data API. It gives an AI agent access to a person's own Withings data: weight, body composition, blood pressure, heart rate, SpO2, temperature, activity, workouts, sleep and ECG.",
+  "keywords": "Withings, Withings API, CLI, MCP server, health data, weight, body composition, blood pressure, sleep, ECG, AI agent, Claude, Codex",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "author": { "@type": "Person", "name": "Akeem Jenkins", "url": "https://akeemjenkins.com" },
+  "isAccessibleForFree": true
+}
+</script>
+<!-- DataFast analytics. This stub only queues goal events. The tracking
+     script itself is injected by the Worker (src/index.js) when the
+     DATAFAST_WEBSITE_ID var in wrangler.jsonc is set, so the id lives in
+     exactly one place and the page works without it. -->
+<script id="datafast-queue">
+  window.datafast = window.datafast || function () {
+    (window.datafast.q = window.datafast.q || []).push(arguments);
+  };
+</script>
+<script>
+  // Apply a saved theme choice before first paint.
+  try { var t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<style>
+  /* Paper by day, monitor by night: the light theme is a chart-recorder
+     strip (red grid, black ink), the dark theme a bedside monitor (green
+     phosphor on black). Terminal blocks are "the monitor" in both. */
+  :root {
+    --sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+    --bg: #fbf4f1;
+    --bg-2: #f5eae5;
+    --surface: #fffaf8;
+    --ink: #1a1413;
+    --ink-2: #4d423f;
+    --muted: #6f625e;
+    --rule: #e3cfc8;
+    --grid: rgba(190, 52, 36, .09);
+    --grid-strong: rgba(190, 52, 36, .18);
+    --accent: #b4281c;
+    --accent-ink: #ffffff;
+    --trace: #1a1413;
+    --trace-2: #b4281c;
+    --band: rgba(180, 40, 28, .10);
+
+    --term-bg: #0a110e;
+    --term-line: #1c2a24;
+    --term-text: #d6eadf;
+    --term-dim: #86a297;
+    --term-green: #5fe3a1;
+    --term-amber: #f0c36a;
+    --term-red: #ff8f7d;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #060b09;
+      --bg-2: #0b1310;
+      --surface: #0d1612;
+      --ink: #e2f2ea;
+      --ink-2: #b4cbc0;
+      --muted: #86a297;
+      --rule: #1d2c26;
+      --grid: rgba(95, 227, 161, .07);
+      --grid-strong: rgba(95, 227, 161, .15);
+      --accent: #5fe3a1;
+      --accent-ink: #04130c;
+      --trace: #5fe3a1;
+      --trace-2: #f0c36a;
+      --band: rgba(95, 227, 161, .10);
+      --term-bg: #0d1612;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #060b09;
+    --bg-2: #0b1310;
+    --surface: #0d1612;
+    --ink: #e2f2ea;
+    --ink-2: #b4cbc0;
+    --muted: #86a297;
+    --rule: #1d2c26;
+    --grid: rgba(95, 227, 161, .07);
+    --grid-strong: rgba(95, 227, 161, .15);
+    --accent: #5fe3a1;
+    --accent-ink: #04130c;
+    --trace: #5fe3a1;
+    --trace-2: #f0c36a;
+    --band: rgba(95, 227, 161, .10);
+    --term-bg: #0d1612;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 72px; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 400 17px/1.6 var(--sans); -webkit-font-smoothing: antialiased;
+    /* chart paper: 8px minor squares, 40px major squares */
+    background-image:
+      linear-gradient(var(--grid-strong) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-strong) 1px, transparent 1px),
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 40px 40px, 40px 40px, 8px 8px, 8px 8px;
+    background-position: -1px -1px;
+  }
+  a { color: inherit; text-decoration-color: var(--accent); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+  a:hover { color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
+  code, pre, kbd { font-family: var(--mono); }
+  p code, li code, td code, dd code {
+    font-size: .88em; background: var(--bg-2); border: 1px solid var(--rule);
+    border-radius: 4px; padding: .08em .36em; overflow-wrap: anywhere;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  .skip { position: absolute; left: -999px; top: 8px; background: var(--ink); color: var(--bg); padding: 8px 14px; border-radius: 4px; z-index: 20; }
+  .skip:focus { left: 8px; }
+
+  /* small mono labels, like the print on a recorder strip */
+  .label {
+    font: 500 12px/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
+  }
+  .label b { color: var(--accent); font-weight: 600; }
+
+  /* header */
+  header.top {
+    position: sticky; top: 0; z-index: 10;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--rule);
+  }
+  .top .wrap { display: flex; align-items: center; gap: 20px; height: 56px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font: 600 16px/1 var(--mono); letter-spacing: -.01em; }
+  .brand svg { width: 26px; height: 26px; flex: none; }
+  .brand small { font: 500 10px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--rule); border-radius: 3px; padding: 3px 5px; }
+  nav.main { margin-left: auto; display: flex; align-items: center; gap: 22px; font-size: 14px; }
+  nav.main a { text-decoration: none; color: var(--ink-2); }
+  nav.main a:hover { color: var(--accent); }
+  .icon-btn {
+    display: inline-grid; place-items: center; width: 34px; height: 34px; padding: 0;
+    background: transparent; color: var(--ink-2); border: 1px solid var(--rule); border-radius: 6px; cursor: pointer;
+  }
+  .icon-btn:hover { color: var(--accent); border-color: var(--accent); }
+  .icon-btn svg { width: 16px; height: 16px; }
+  .icon-btn .moon { display: none; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .icon-btn .sun { display: none; } :root:not([data-theme="light"]) .icon-btn .moon { display: block; } }
+  :root[data-theme="dark"] .icon-btn .sun { display: none; }
+  :root[data-theme="dark"] .icon-btn .moon { display: block; }
+  @media (max-width: 720px) { nav.main a.hide-s { display: none; } nav.main { gap: 12px; } }
+
+  /* hero */
+  .hero { padding: 72px 0 40px; }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 48px; align-items: center; }
+  h1 {
+    font: 300 clamp(40px, 6.4vw, 76px)/1.02 var(--sans); letter-spacing: -.035em; margin: 18px 0 22px;
+    text-wrap: balance;
+  }
+  h1 strong { font-weight: 600; }
+  .lede { font-size: 19px; line-height: 1.55; color: var(--ink-2); max-width: 34em; margin: 0 0 28px; }
+  .cmd {
+    display: flex; align-items: center; gap: 10px; max-width: 100%;
+    background: var(--term-bg); color: var(--term-text); border: 1px solid var(--term-line); border-radius: 8px;
+    padding: 6px 6px 6px 16px; font: 14px/1.4 var(--mono);
+  }
+  .cmd code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; padding: 8px 0; scrollbar-width: none; }
+  .cmd code::-webkit-scrollbar { display: none; }
+  .cmd code::before { content: "$ "; color: var(--term-green); }
+  .copy {
+    flex: none; font: 600 12px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase;
+    color: var(--term-text); background: #16231d; border: 1px solid #2a3d34; border-radius: 5px;
+    padding: 9px 12px; cursor: pointer; min-width: 68px;
+  }
+  .copy:hover { border-color: var(--term-green); color: var(--term-green); }
+  .copy:focus-visible { outline-color: var(--term-green); }
+  .copy.ok { color: #04130c; background: var(--term-green); border-color: var(--term-green); }
+  .hero-meta { margin-top: 16px; font-size: 14px; color: var(--muted); }
+  .hero-meta a { color: var(--ink-2); }
+
+  /* the strip chart */
+  .strip {
+    background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden;
+    box-shadow: 0 1px 0 var(--rule), 0 24px 48px -32px rgba(26, 20, 19, .35);
+  }
+  .strip-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 14px 18px 0; }
+  .readout { font: 300 44px/1 var(--sans); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .readout span { font: 500 14px/1 var(--mono); letter-spacing: 0; color: var(--muted); margin-left: 4px; }
+  .strip svg.chart { display: block; width: 100%; height: auto; }
+  .chart .minor { stroke: var(--grid); stroke-width: 1; }
+  .chart .major { stroke: var(--grid-strong); stroke-width: 1; }
+  .chart text { font: 14px var(--mono); fill: var(--muted); }
+  .chart .trend { stroke: var(--trace-2); stroke-width: 1.5; stroke-dasharray: 5 5; fill: none; }
+  .chart .trace { stroke: var(--trace); stroke-width: 2; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+  .chart .dot { fill: var(--surface); stroke: var(--trace); stroke-width: 2; }
+  .chart .last { fill: var(--trace-2); stroke: var(--surface); stroke-width: 2; }
+  .strip pre {
+    margin: 0; background: var(--term-bg); color: var(--term-text); border-top: 1px solid var(--term-line);
+    font-size: 12.5px; line-height: 1.65; padding: 14px 18px; overflow-x: auto;
+  }
+  .strip figcaption { padding: 8px 18px 10px; font: 11px/1.4 var(--mono); color: var(--muted); background: var(--term-bg); border-top: 1px dashed var(--term-line); color: var(--term-dim); }
+  @media (prefers-reduced-motion: no-preference) {
+    .chart .trace { stroke-dasharray: 1; animation: draw 2.2s cubic-bezier(.4, 0, .2, 1) .15s backwards; }
+    .chart .last { animation: appear .3s ease-out 2.2s backwards; }
+    @keyframes draw { from { stroke-dashoffset: 1; } }
+    @keyframes appear { from { opacity: 0; } }
+  }
+
+  /* terminal syntax */
+  .p { color: var(--term-green); } .k { color: #9fd0ff; } .s { color: var(--term-amber); }
+  .n { color: #c5b6ff; } .c { color: var(--term-dim); } .e { color: var(--term-red); }
+
+  /* sections */
+  section { padding: 72px 0; }
+  .sec-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 32px; align-items: end; margin-bottom: 36px; }
+  h2 { font: 300 clamp(30px, 4vw, 46px)/1.08 var(--sans); letter-spacing: -.03em; margin: 10px 0 0; text-wrap: balance; }
+  h2 strong { font-weight: 600; }
+  .sec-head p { margin: 0; color: var(--ink-2); max-width: 38em; }
+  h3 { font: 600 19px/1.3 var(--sans); letter-spacing: -.01em; margin: 0 0 6px; }
+
+  /* channels */
+  .channels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .ch { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+  .ch-body { padding: 18px 20px 4px; }
+  .ch-body p { margin: 0 0 12px; color: var(--ink-2); font-size: 15.5px; }
+  .ch svg { display: block; width: 100%; height: 96px; margin-top: auto; }
+  .ch svg .t { stroke: var(--trace); fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .ch svg .t2 { stroke: var(--trace-2); fill: none; stroke-width: 2; stroke-linecap: round; }
+  .ch svg .f { fill: var(--trace); }
+  .ch svg .b { fill: var(--band); }
+  .ch svg .g { stroke: var(--grid-strong); stroke-width: 1; }
+  .ch pre { margin: 0; background: var(--term-bg); color: var(--term-text); font-size: 12.5px; line-height: 1.6; padding: 12px 20px; overflow-x: auto; border-top: 1px solid var(--term-line); }
+
+  .table-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 10px; background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  caption { text-align: left; padding: 14px 18px 0; }
+  th, td { text-align: left; padding: 11px 18px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  thead th { font: 500 11.5px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+  td:first-child { white-space: nowrap; }
+  td.num { font: 500 14px var(--mono); color: var(--accent); }
+  .note { font-size: 14px; color: var(--muted); margin: 14px 2px 0; }
+
+  /* contract */
+  .contract { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; counter-reset: c; }
+  .contract > div { border-top: 1px solid var(--ink); padding: 18px 0 34px; counter-increment: c; min-width: 0; }
+  .contract > div::before { content: "0" counter(c); font: 500 12px var(--mono); letter-spacing: .12em; color: var(--accent); display: block; margin-bottom: 10px; }
+  .contract p { margin: 0 0 14px; color: var(--ink-2); font-size: 15.5px; }
+  pre.term {
+    margin: 0; background: var(--term-bg); color: var(--term-text); border: 1px solid var(--term-line); border-radius: 8px;
+    font-size: 12.5px; line-height: 1.65; padding: 14px 16px; overflow-x: auto;
+  }
+
+  /* steps */
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; counter-reset: s; }
+  .steps > li { counter-increment: s; display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 0 8px; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 20px 22px 20px 12px; }
+  .steps > li::before { content: counter(s); font: 300 40px/1 var(--sans); color: var(--accent); text-align: center; font-variant-numeric: tabular-nums; }
+  .steps p { margin: 0 0 12px; color: var(--ink-2); font-size: 15.5px; }
+  .steps .cmd + .cmd { margin-top: 8px; }
+  .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .two > div { min-width: 0; }
+  .two h3 { margin-bottom: 10px; }
+  .two .cmd { margin-bottom: 10px; }
+
+  /* footer */
+  footer { border-top: 1px solid var(--rule); background: var(--bg-2); padding: 40px 0 56px; font-size: 14.5px; color: var(--ink-2); }
+  .foot-row { display: flex; flex-wrap: wrap; gap: 14px 28px; justify-content: space-between; align-items: baseline; }
+  .foot-links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+  .disclaimer { margin: 22px 0 0; padding-top: 18px; border-top: 1px dashed var(--rule); color: var(--muted); font-size: 13.5px; max-width: 72em; }
+
+  @media (max-width: 900px) {
+    .hero { padding-top: 44px; }
+    .hero-grid, .sec-head, .contract, .two { grid-template-columns: minmax(0, 1fr); }
+    .hero-grid { gap: 32px; }
+    .sec-head { gap: 14px; align-items: start; }
+    section { padding: 52px 0; }
+  }
+  @media (max-width: 640px) {
+    body { font-size: 16px; }
+    .wrap { padding: 0 16px; }
+    .channels { grid-template-columns: minmax(0, 1fr); }
+    .readout { font-size: 36px; }
+    .steps > li { grid-template-columns: minmax(0, 1fr); padding: 18px 16px; }
+    .steps > li::before { text-align: left; margin-bottom: 8px; font-size: 32px; }
+    .chart text { font-size: 22px; }
+    /* tables become stacked records instead of scrolling sideways */
+    table, tbody, tr, td, caption { display: block; }
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    caption { padding: 14px 16px 12px; border-bottom: 1px solid var(--rule); }
+    tr { padding: 12px 16px; border-bottom: 1px solid var(--rule); }
+    tr:last-child { border-bottom: 0; }
+    th, td { padding: 2px 0; border: 0; }
+    td:first-child { white-space: normal; }
+    td:nth-child(2) { color: var(--muted); font-size: 14px; }
+    .codes td.num, .codes td.num + td { display: inline-block; margin-right: 6px; }
+    .codes td:nth-child(2) { color: inherit; }
+    .codes td:nth-child(3) { font-weight: 600; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="withings CLI home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0a110e"/><path d="M4 18h6l2.5-7 4 13 3-9 1.5 3H23" fill="none" stroke="#5fe3a1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="24.5" y="16.6" width="4" height="2.8" fill="#5fe3a1"/></svg>
+      withings <small>unofficial</small>
+    </a>
+    <nav class="main" aria-label="Sections">
+      <a class="hide-s" href="#channels">Data</a>
+      <a class="hide-s" href="#contract">Contract</a>
+      <a class="hide-s" href="#mcp">MCP</a>
+      <a class="hide-s" href="#start">Install</a>
+      <a href="https://github.com/withingscli/withings">GitHub</a>
+      <button class="icon-btn" id="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg class="sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="currentColor"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6 13 13M3 13l1.4-1.4M11.6 4.4 13 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <svg class="moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.8A6 6 0 0 1 6.2 2.5a6 6 0 1 0 7.3 7.3z" fill="currentColor"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<div class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="label"><b>v0.1.0</b> &middot; Apache-2.0 &middot; CLI + MCP server</div>
+      <h1>Every reading, <strong>on the record</strong> for your agent.</h1>
+      <p class="lede"><code>withings</code> is an agent-first command line tool and MCP server for the Withings Health Data API. Your scale, blood pressure cuff, sleep mat and watch already keep a record of your body over time. This hands that record to an AI agent as JSON it can parse, never prose it has to guess at.</p>
+      <div class="cmd">
+        <code>brew install withingscli/withings/withings</code>
+        <button class="copy" type="button" data-copy="brew install withingscli/withings/withings" aria-label="Copy the Homebrew install command">Copy</button>
+      </div>
+      <p class="hero-meta">Or grab a binary from <a href="https://github.com/withingscli/withings/releases">GitHub releases</a>, or <a href="#start">install with Go</a>. macOS, Linux and Windows.</p>
+    </div>
+
+    <figure class="strip" style="margin:0">
+      <div class="strip-head">
+        <div class="label">CH I &middot; weight &middot; 12 weeks</div>
+        <div class="readout">72.3<span>kg</span></div>
+      </div>
+      <svg class="chart" viewBox="0 0 720 280" role="img" aria-label="Example strip chart: body weight falling from about 75 kilograms to 72.3 kilograms over twelve weeks, with a dashed trend line.">
+        <g class="minor"><path d="M40 44.4H700M40 100.4H700M40 156.4H700M40 212.4H700"/></g>
+        <g class="major"><path d="M40 72.4H700M40 128.4H700M40 184.4H700M40 240.4H700M40 30V254M260 30V254M480 30V254M700 30V254"/></g>
+        <text x="34" y="76" text-anchor="end">75</text><text x="34" y="132" text-anchor="end">74</text><text x="34" y="188" text-anchor="end">73</text><text x="34" y="244" text-anchor="end">72</text>
+        <text x="40" y="272">Sep</text><text x="260" y="272">Oct</text><text x="480" y="272">Nov</text><text x="700" y="272" text-anchor="end">now</text>
+        <path class="trend" d="M40 78L680 218"/>
+        <polyline class="trace" pathLength="1" points="40.0,69.5 58.3,57.2 76.6,88.8 94.9,98.2 113.1,85.0 131.4,109.0 149.7,125.3 168.0,99.3 186.3,99.2 204.6,120.9 222.9,105.7 241.1,101.4 259.4,137.1 277.7,142.9 296.0,128.3 314.3,150.3 332.6,158.9 350.9,130.6 369.1,135.9 387.4,159.7 405.7,146.8 424.0,149.3 442.3,185.3 460.6,184.3 478.9,167.1 497.1,187.2 515.4,190.5 533.7,163.8 552.0,176.9 570.3,203.1 588.6,191.3 606.9,197.4 625.1,230.0 643.4,220.7 661.7,201.9 680.0,222.3"/>
+        <circle class="last" cx="680" cy="222.3" r="6"/>
+      </svg>
+      <!-- COPY-TODO: example command, flags and JSON shape -->
+      <pre aria-label="Example command and output"><span class="p">$</span> withings measures --type weight --pretty
+{
+  <span class="k">"measuregrps"</span>: [
+    { <span class="k">"grpid"</span>: <span class="n">5120483311</span>, <span class="k">"date"</span>: <span class="n">1796022720</span>, <span class="k">"category"</span>: <span class="n">1</span>,
+      <span class="k">"measures"</span>: [{ <span class="k">"type"</span>: <span class="n">1</span>, <span class="k">"value"</span>: <span class="n">72320</span>, <span class="k">"unit"</span>: <span class="n">-3</span> }] }
+  ],
+  <span class="k">"more"</span>: <span class="n">0</span>, <span class="k">"offset"</span>: <span class="n">0</span>
+}</pre>
+      <figcaption>Example data. Withings sends value &times; 10^unit, so 72320 &times; 10^-3 = 72.32 kg.</figcaption>
+    </figure>
+  </div>
+</div>
+
+<section id="channels">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <div class="label"><b>Data</b> &middot; four channels, one record</div>
+        <h2>The whole Withings public API, <strong>as commands</strong>.</h2>
+      </div>
+      <p>Each Withings data service is a subcommand with the same flags for date ranges and paging. The names below are illustrative: an agent never has to remember them, because <code>withings schema</code> lists every command, flag and exit code that the installed binary really has.</p>
+    </div>
+
+    <div class="channels">
+      <article class="ch">
+        <div class="ch-body">
+          <div class="label"><b>CH I</b> &middot; scale</div>
+          <h3>Weight and body composition</h3>
+          <p>Weight, fat mass, fat ratio, fat-free mass, muscle mass, bone mass and hydration, grouped the way the scale took them.</p>
+        </div>
+        <svg viewBox="0 0 400 96" preserveAspectRatio="none" aria-hidden="true"><path class="g" d="M0 48H400"/><polyline class="t" points="0,22 36,26 72,20 108,34 144,30 180,44 216,40 252,56 288,52 324,66 360,62 400,74"/></svg>
+        <pre><span class="p">$</span> withings measures --type weight,fat_mass</pre>
+      </article>
+
+      <article class="ch">
+        <div class="ch-body">
+          <div class="label"><b>CH II</b> &middot; cuff, watch, thermometer</div>
+          <h3>Blood pressure and vitals</h3>
+          <p>Systolic and diastolic pressure, heart rate, SpO2 and temperature, plus ECG recordings and their signals from the heart service.</p>
+        </div>
+        <svg viewBox="0 0 400 96" preserveAspectRatio="none" aria-hidden="true"><path class="g" d="M0 48H400"/><path class="t" d="M0 56h40l8-5 8 5h14l5 8 9-52 9 62 6-18h18l10-9 10 9h44l8-5 8 5h14l5 8 9-52 9 62 6-18h18l10-9 10 9h44l8-5 8 5h14l5 8 9-52 9 62 6-18h13"/></svg>
+        <pre><span class="p">$</span> withings measures --type systolic,diastolic
+<span class="p">$</span> withings heart</pre>
+      </article>
+
+      <article class="ch">
+        <div class="ch-body">
+          <div class="label"><b>CH III</b> &middot; sleep mat, watch</div>
+          <h3>Sleep</h3>
+          <p>Night-by-night summaries (duration, stages, heart rate, breathing) and the high-resolution series captured during each night.</p>
+        </div>
+        <svg viewBox="0 0 400 96" preserveAspectRatio="none" aria-hidden="true"><path class="g" d="M0 48H400"/><path class="b" d="M0 14H400V82H0z" opacity="0"/><path class="t" d="M0 18h22v24h30v36h46V42h34V24h28v18h40v36h38V42h30V24h44v18h36v36h30V42h22V18"/></svg>
+        <pre><span class="p">$</span> withings sleep-summary --start 2026-11-01
+<span class="p">$</span> withings sleep --start 2026-11-29</pre>
+      </article>
+
+      <article class="ch">
+        <div class="ch-body">
+          <div class="label"><b>CH IV</b> &middot; watch, tracker</div>
+          <h3>Activity and workouts</h3>
+          <p>Daily totals for steps, distance and calories, intraday samples through the day, and every logged workout.</p>
+        </div>
+        <svg viewBox="0 0 400 96" preserveAspectRatio="none" aria-hidden="true"><path class="g" d="M0 82H400"/><g class="f"><rect x="14" y="50" width="20" height="32"/><rect x="48" y="38" width="20" height="44"/><rect x="82" y="58" width="20" height="24"/><rect x="116" y="26" width="20" height="56"/><rect x="150" y="44" width="20" height="38"/><rect x="184" y="16" width="20" height="66"/><rect x="218" y="62" width="20" height="20"/><rect x="252" y="40" width="20" height="42"/><rect x="286" y="30" width="20" height="52"/><rect x="320" y="52" width="20" height="30"/><rect x="354" y="22" width="20" height="60"/></g><path class="t2" d="M0 34H400" stroke-dasharray="5 5"/></svg>
+        <pre><span class="p">$</span> withings activity --start 2026-11-01
+<span class="p">$</span> withings workouts --all</pre>
+      </article>
+    </div>
+
+    <div style="height:28px"></div>
+    <div class="table-wrap">
+      <!-- COPY-TODO: every command name in this table is provisional -->
+      <table>
+        <caption class="label">Coverage &middot; command names are provisional until checked against <b>withings schema</b></caption>
+        <thead><tr><th scope="col">Command</th><th scope="col">Withings service</th><th scope="col">What comes back</th></tr></thead>
+        <tbody>
+          <tr><td><code>withings measures</code></td><td>Measure &middot; Getmeas</td><td>Weight, fat mass, fat ratio, muscle and bone mass, blood pressure, heart rate, SpO2, temperature</td></tr>
+          <tr><td><code>withings activity</code></td><td>Measure v2 &middot; Getactivity</td><td>Daily steps, distance, elevation, calories, heart rate zones</td></tr>
+          <tr><td><code>withings intraday</code></td><td>Measure v2 &middot; Getintradayactivity</td><td>High-frequency activity samples within a day</td></tr>
+          <tr><td><code>withings workouts</code></td><td>Measure v2 &middot; Getworkouts</td><td>Logged workouts with category, duration and effort data</td></tr>
+          <tr><td><code>withings sleep</code></td><td>Sleep v2 &middot; Get</td><td>Sleep stages and high-resolution series for a night</td></tr>
+          <tr><td><code>withings sleep-summary</code></td><td>Sleep v2 &middot; Getsummary</td><td>One summary per night</td></tr>
+          <tr><td><code>withings heart</code></td><td>Heart v2 &middot; List, Get</td><td>ECG recordings, and the full signal for one recording</td></tr>
+          <tr><td><code>withings devices</code></td><td>User v2 &middot; Getdevice</td><td>Linked devices with model and battery state</td></tr>
+          <tr><td><code>withings goals</code></td><td>User v2 &middot; Getgoals</td><td>Step, sleep and weight goals</td></tr>
+          <tr><td><code>withings notify</code></td><td>Notify &middot; Subscribe, List, Get, Revoke</td><td>Webhook subscriptions for new data</td></tr>
+          <tr><td><code>withings auth</code> &middot; <code>doctor</code> &middot; <code>schema</code> &middot; <code>mcp serve</code></td><td>Local</td><td>Login, diagnostics, the JSON manifest, the MCP server</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Service names are the ones in the <a href="https://developer.withings.com/api-reference">Withings API reference</a>. Fetching data only reads it. The one place the tool changes anything on the Withings side is managing your own webhook subscriptions.</p>
+  </div>
+</section>
+
+<section id="contract">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <div class="label"><b>Contract</b> &middot; what an agent can rely on</div>
+        <h2>Built for a caller that <strong>cannot squint</strong> at a terminal.</h2>
+      </div>
+      <p>A language model is the primary user, so the interface is a contract instead of a display. Six promises hold for every command.</p>
+    </div>
+
+    <div class="contract">
+      <div>
+        <h3>stdout is JSON, always</h3>
+        <p>One JSON document, an NDJSON stream, or an error envelope. Never a table, never a spinner, never a half-line. Pass <code>--pretty</code> when a person is reading.</p>
+      </div>
+      <div>
+        <h3>One manifest instead of <code>--help</code></h3>
+        <p><code>withings schema</code> prints every command, flag, argument, output shape and exit code as JSON, generated from the command tree of the binary that is running.</p>
+        <pre class="term"><span class="p">$</span> withings schema            <span class="c"># everything</span>
+<span class="p">$</span> withings schema measures   <span class="c"># one command</span></pre>
+      </div>
+      <div>
+        <h3>A typed error envelope</h3>
+        <p>Every failure has the same shape, and <code>kind</code> always agrees with the process exit code. Branch on either, and read <code>hint</code> for the next step.</p>
+        <!-- COPY-TODO: reason and hint strings are examples -->
+        <pre class="term">{<span class="k">"error"</span>:{<span class="k">"kind"</span>:<span class="s">"auth"</span>,<span class="k">"code"</span>:<span class="n">2</span>,
+  <span class="k">"reason"</span>:<span class="s">"token_rejected"</span>,
+  <span class="k">"message"</span>:<span class="s">"..."</span>,
+  <span class="k">"hint"</span>:<span class="s">"run 'withings auth login'"</span>}}</pre>
+      </div>
+      <div>
+        <h3>Streams that say when they are done</h3>
+        <p><code>--all</code> follows pagination and streams one record per line, then exactly one summary line. If paging fails midway, the summary still arrives with <code>"ok":false</code> and the error inside.</p>
+        <!-- COPY-TODO: summary line fields are examples -->
+        <pre class="term"><span class="p">$</span> withings measures --type weight --all
+{<span class="k">"grpid"</span>:<span class="n">5120483311</span>,<span class="k">"date"</span>:<span class="n">1796022720</span>,<span class="k">"measures"</span>:[...]}
+{<span class="k">"grpid"</span>:<span class="n">5119377026</span>,<span class="k">"date"</span>:<span class="n">1795935900</span>,<span class="k">"measures"</span>:[...]}
+<span class="c">...</span>
+{<span class="k">"type"</span>:<span class="s">"summary"</span>,<span class="k">"endpoint"</span>:<span class="s">"measures"</span>,<span class="k">"count"</span>:<span class="n">84</span>,<span class="k">"ok"</span>:<span class="n">true</span>}</pre>
+      </div>
+      <div>
+        <h3>Secrets stay out of the context window</h3>
+        <p>OAuth tokens and your client secret live in the operating system keyring (macOS Keychain, Windows Credential Manager, Secret Service on Linux) and are refreshed for you. The model never sees them.</p>
+      </div>
+      <div>
+        <h3>stderr is sanitized</h3>
+        <p>Progress and hints for people go to stderr, stripped of ANSI escapes and invisible control characters. An agent never needs to parse it to know whether a call worked.</p>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <!-- COPY-TODO: exit code enum copied from the Oura CLI contract -->
+      <table class="codes">
+        <caption class="label">Exit codes &middot; stable, one per <b>error.kind</b></caption>
+        <thead><tr><th scope="col">Code</th><th scope="col">Kind</th><th scope="col">What happened</th><th scope="col">What an agent should do</th></tr></thead>
+        <tbody>
+          <tr><td class="num">0</td><td><code>ok</code></td><td>Success</td><td>Continue</td></tr>
+          <tr><td class="num">1</td><td><code>internal</code></td><td>A bug or something unexpected</td><td>Report it as is, do not retry blindly</td></tr>
+          <tr><td class="num">2</td><td><code>auth</code></td><td>Missing, invalid or expired credentials</td><td>Run <code>withings auth login</code>, do not loop</td></tr>
+          <tr><td class="num">3</td><td><code>usage</code></td><td>Bad flag, argument or date</td><td>Fix the call using <code>withings schema</code></td></tr>
+          <tr><td class="num">4</td><td><code>config</code></td><td>Config file or keyring problem</td><td>Run <code>withings doctor</code></td></tr>
+          <tr><td class="num">5</td><td><code>api</code></td><td>Withings rejected the request</td><td>Inspect <code>.error.reason</code></td></tr>
+          <tr><td class="num">6</td><td><code>network</code></td><td>Timeout, DNS or connection failure</td><td>Retry with backoff</td></tr>
+          <tr><td class="num">7</td><td><code>ratelimit</code></td><td>Too many requests</td><td>Wait, then retry</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="mcp">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <div class="label"><b>MCP</b> &middot; the same binary, as tools</div>
+        <h2>Already an <strong>MCP server</strong>.</h2>
+      </div>
+      <p><code>withings mcp serve</code> speaks the Model Context Protocol over stdio. Each data command becomes a tool, driven by the same registry as the CLI and the schema manifest, so the three cannot drift apart. A failed tool call returns the same error envelope.</p>
+    </div>
+    <!-- COPY-TODO: MCP registration commands -->
+    <div class="two">
+      <div>
+        <h3>Claude Code</h3>
+        <div class="cmd">
+          <code>claude mcp add withings -- withings mcp serve</code>
+          <button class="copy" type="button" data-copy="claude mcp add withings -- withings mcp serve" aria-label="Copy the Claude Code command">Copy</button>
+        </div>
+        <h3 style="margin-top:22px">Codex</h3>
+        <div class="cmd">
+          <code>codex mcp add withings -- withings mcp serve</code>
+          <button class="copy" type="button" data-copy="codex mcp add withings -- withings mcp serve" aria-label="Copy the Codex command">Copy</button>
+        </div>
+      </div>
+      <div>
+        <h3>Any other MCP client</h3>
+        <pre class="term">{
+  <span class="k">"mcpServers"</span>: {
+    <span class="k">"withings"</span>: {
+      <span class="k">"command"</span>: <span class="s">"withings"</span>,
+      <span class="k">"args"</span>: [<span class="s">"mcp"</span>, <span class="s">"serve"</span>]
+    }
+  }
+}</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="start">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <div class="label"><b>Install</b> &middot; four steps to a first reading</div>
+        <h2>From nothing to <strong>your own data</strong>.</h2>
+      </div>
+      <p>You bring your own Withings developer app, so your data goes from Withings to your machine and nowhere else. There is no hosted service in the middle and no account with this project.</p>
+    </div>
+
+    <ol class="steps">
+      <li>
+        <div>
+          <h3>Install the binary</h3>
+          <p>Homebrew is the short path. Signed release archives for macOS, Linux and Windows are on <a href="https://github.com/withingscli/withings/releases">GitHub releases</a>, and Go users can build it directly.</p>
+          <div class="cmd">
+            <code>brew install withingscli/withings/withings</code>
+            <button class="copy" type="button" data-copy="brew install withingscli/withings/withings" aria-label="Copy the Homebrew install command">Copy</button>
+          </div>
+          <div class="cmd">
+            <code>go install github.com/withingscli/withings/cmd/withings@latest</code>
+            <button class="copy" type="button" data-copy="go install github.com/withingscli/withings/cmd/withings@latest" aria-label="Copy the go install command">Copy</button>
+          </div>
+        </div>
+      </li>
+      <li>
+        <div>
+          <h3>Create a Withings developer app</h3>
+          <p>Sign in at the <a href="https://developer.withings.com/">Withings developer portal</a> with your normal Withings account and register an application. Withings gives you a client ID and a client secret. It is free, and you do it once.</p>
+        </div>
+      </li>
+      <li>
+        <div>
+          <h3>Log in</h3>
+          <p>The login command asks for the client ID and secret, tells you the redirect address to register, opens the Withings consent page in your browser, and stores the resulting tokens in your keyring.</p>
+          <div class="cmd">
+            <code>withings auth login</code>
+            <button class="copy" type="button" data-copy="withings auth login" aria-label="Copy the login command">Copy</button>
+          </div>
+        </div>
+      </li>
+      <li>
+        <div>
+          <h3>Check, then read</h3>
+          <p><code>withings doctor</code> runs a JSON checklist (config, keyring, token, network), each failing check with its own hint. Then ask for data, or hand the tool to your agent.</p>
+          <!-- COPY-TODO: doctor and first data command -->
+          <div class="cmd">
+            <code>withings doctor</code>
+            <button class="copy" type="button" data-copy="withings doctor" aria-label="Copy the doctor command">Copy</button>
+          </div>
+          <div class="cmd">
+            <code>withings measures --type weight --pretty</code>
+            <button class="copy" type="button" data-copy="withings measures --type weight --pretty" aria-label="Copy the measures command">Copy</button>
+          </div>
+        </div>
+      </li>
+    </ol>
+    <p class="note">Agents: read <a href="/llms.txt">llms.txt</a> or <a href="/llms-full.txt">llms-full.txt</a>, or request this page with <code>Accept: text/markdown</code>.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-row">
+      <div><strong>withings</strong> &middot; an agent-first CLI and MCP server for the Withings Health Data API</div>
+      <div class="foot-links">
+        <a href="https://github.com/withingscli/withings">GitHub</a>
+        <a href="https://github.com/withingscli/withings/releases">Releases</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="https://github.com/withingscli/withings/blob/main/LICENSE">Apache-2.0</a>
+        <a href="https://akeemjenkins.com">Akeem Jenkins</a>
+      </div>
+    </div>
+    <p class="disclaimer">Unofficial project. <code>withings</code> is an independent, open-source CLI for the Withings Health Data API. It is not affiliated with, endorsed by, or sponsored by Withings. "Withings" is a trademark of its owner and is used here only to describe interoperability with the Withings API. This is not a medical device and does not give medical advice. Designed and built by <a href="https://akeemjenkins.com">Akeem Jenkins</a>.</p>
+  </div>
+</footer>
+
+<script>
+  // Copy buttons.
+  document.querySelectorAll('.copy').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var text = btn.dataset.copy;
+      var done = function () {
+        btn.textContent = 'Copied'; btn.classList.add('ok');
+        setTimeout(function () { btn.textContent = 'Copy'; btn.classList.remove('ok'); }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () {});
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) {}
+        ta.remove();
+      }
+    });
+  });
+
+  // Theme toggle: follows the system until the visitor picks one.
+  document.getElementById('theme').addEventListener('click', function () {
+    var root = document.documentElement;
+    var dark = root.dataset.theme ? root.dataset.theme === 'dark'
+      : window.matchMedia('(prefers-color-scheme: dark)').matches;
+    root.dataset.theme = dark ? 'light' : 'dark';
+    try { localStorage.setItem('theme', root.dataset.theme); } catch (e) {}
+  });
+
+  // DataFast goals: outbound clicks to the GitHub repo and the author's site.
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a');
+    if (!a || !a.href) return;
+    if (a.href.indexOf('github.com') !== -1) {
+      window.datafast('visit_github');
+    } else if (a.href.indexOf('akeemjenkins.com') !== -1) {
+      window.datafast('visit_akeemjenkins');
+    }
+  });
+</script>
+</body>
+</html>

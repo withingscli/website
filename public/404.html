@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fbf4f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#060b09" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<title>404, no signal &middot; withings</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<style>
+  :root {
+    --bg: #fbf4f1; --ink: #1a1413; --muted: #6f625e; --rule: #e3cfc8; --accent: #b4281c;
+    --grid: rgba(190, 52, 36, .09); --grid-strong: rgba(190, 52, 36, .18); --trace: #1a1413;
+    --sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #060b09; --ink: #e2f2ea; --muted: #86a297; --rule: #1d2c26; --accent: #5fe3a1;
+      --grid: rgba(95, 227, 161, .07); --grid-strong: rgba(95, 227, 161, .15); --trace: #5fe3a1;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #060b09; --ink: #e2f2ea; --muted: #86a297; --rule: #1d2c26; --accent: #5fe3a1;
+    --grid: rgba(95, 227, 161, .07); --grid-strong: rgba(95, 227, 161, .15); --trace: #5fe3a1;
+  }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center; text-align: center;
+    background: var(--bg); color: var(--ink); font: 17px/1.6 var(--sans); -webkit-font-smoothing: antialiased;
+    background-image:
+      linear-gradient(var(--grid-strong) 1px, transparent 1px), linear-gradient(90deg, var(--grid-strong) 1px, transparent 1px),
+      linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 40px 40px, 40px 40px, 8px 8px, 8px 8px;
+  }
+  main { padding: 24px; max-width: 34em; }
+  .label { font: 500 12px/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+  svg { display: block; width: min(420px, 80vw); height: 64px; margin: 18px auto; }
+  svg path { fill: none; stroke: var(--trace); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  h1 { font: 300 clamp(36px, 8vw, 56px)/1.05 var(--sans); letter-spacing: -.03em; margin: 0 0 12px; }
+  p { color: var(--muted); margin: 0 0 26px; }
+  a { color: var(--ink); font-weight: 600; text-decoration-color: var(--accent); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+  a:hover { color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
+</style>
+</head>
+<body>
+  <main>
+    <div class="label">404 &middot; not found</div>
+    <svg viewBox="0 0 420 64" aria-hidden="true"><path d="M2 40h70l6-5 6 5h10l4 7 8-40 8 48 5-15h14l8-7 8 7h30H418"/></svg>
+    <h1>No signal on this channel</h1>
+    <p>There is no page at this address. The record picks up again on the home page.</p>
+    <a href="/">Back to withingscli.com</a>
+  </main>
+</body>
+</html>
