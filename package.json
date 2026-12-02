@@ -2,7 +2,7 @@
   "name": "withingscli-website",
   "private": true,
   "type": "module",
-  "description": "Marketing site for withings (withingscli.com), deployed to Cloudflare Workers.",
+  "description": "Marketing site for wcli, the agent-first CLI for the Withings API (withingscli.com), deployed to Cloudflare Workers.",
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",

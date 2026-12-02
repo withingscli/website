@@ -1,84 +1,86 @@
-# withings: your body metrics, on the record for your agent
+# wcli, the Withings CLI: your body metrics, on the record for your agent
 
-withings is an agent-first command line tool and MCP server for the Withings Health Data API. A Withings scale, blood pressure monitor, sleep mat, or watch already keeps a record of your body over time. withings hands that record to an AI agent (Claude, Codex, or any MCP client) as JSON it can parse, never prose it has to guess at.
+wcli, short for Withings CLI, is an agent-first command line tool and MCP server for the Withings Health Data API. The command is called `wcli` because it is quick to type; the project and its GitHub repository keep the name `withings`. A Withings scale, blood pressure monitor, sleep mat, or watch already keeps a record of your body over time. wcli hands that record to an AI agent (Claude, Codex, or any MCP client) as JSON it can parse, never prose it has to guess at.
 
-- Version: v0.1.0
+- Version: v0.2.0
 - License: Apache-2.0
-- Binary name: `withings`
+- Command: `wcli`
 - Platforms: macOS, Linux, Windows
 - Website: https://withingscli.com
 - Source: https://github.com/withingscli/withings
 
-Unofficial project. withings is an independent, open-source CLI for the Withings Health Data API. It is not affiliated with, endorsed by, or sponsored by Withings. "Withings" is a trademark of its owner and is used here only to describe interoperability with the Withings API. This is not a medical device and does not give medical advice.
+Unofficial project. wcli is an independent, open-source CLI for the Withings Health Data API. It is not affiliated with, endorsed by, or sponsored by Withings. "Withings" is a trademark of its owner and is used here only to describe interoperability with the Withings API. This is not a medical device and does not give medical advice.
 
-Status: v0.1.0 is verified against Withings' published OpenAPI document and a strict local fake server. It has not yet been verified against a live Withings account, and the partner-only commands have not been run against a partner account.
+Status: v0.2.0 is verified against Withings' published OpenAPI document and a strict local fake server. It has not yet been verified against a live Withings account, and the partner-only commands have not been run against a partner account.
 
-Note for agents: run `withings schema --summary` on the installed binary and treat the schema as the source of truth for command and flag names.
+Note for agents: run `wcli schema --summary` on the installed binary and treat the schema as the source of truth for command and flag names.
 
 ## Install
 
-Homebrew (primary). `withings` is a cask in the `withingscli/homebrew-withings` tap. It installs the prebuilt binary on macOS (Apple Silicon and Intel) and on Linux (x86_64 and arm64):
+Homebrew (primary). `wcli` is a cask in the `withingscli/homebrew-withings` tap. It installs the prebuilt binary on macOS (Apple Silicon and Intel) and on Linux (x86_64 and arm64):
 
 ```sh
-brew install withingscli/withings/withings
+brew install withingscli/withings/wcli
 ```
 
 Other ways:
 
 - Download a release archive for macOS, Linux, or Windows from https://github.com/withingscli/withings/releases (amd64 on all three, arm64 on macOS and Linux). The checksum file is signed with cosign.
-- With Go: `go install github.com/withingscli/withings/cmd/withings@latest`
+- With Go: `go install github.com/withingscli/withings/cmd/wcli@latest`
 
-Check it with `withings version`, which prints the version, commit, and build date as JSON.
+Check it with `wcli version`, which prints the version, commit, and build date as JSON.
 
 ## Get started
 
 1. Install the binary (above).
 2. Create a Withings developer app. Sign in at https://developer.withings.com/ with your normal Withings account and create an application of the Public API integration kind. As its Callback URL enter exactly `http://localhost:8989/callback`. Withings gives you a client ID and a client secret. It is free and you do it once. A localhost callback keeps the app in Withings' restricted mode, limited to 10 users, which is fine for reading your own data.
-3. Log in with `withings auth login`. The command asks for the client ID and secret, opens the Withings consent page in your browser, captures the redirect on a local listener, and stores the resulting tokens in your keyring.
-4. Check, then read. `withings doctor` runs a JSON checklist (config, keyring, network, clock, token), each failing check with its own hint. It always exits 0; read its `ok` field. Then ask for data:
+3. Log in with `wcli auth login`. The command asks for the client ID and secret, opens the Withings consent page in your browser, captures the redirect on a local listener, and stores the resulting tokens in your keyring.
+4. Check, then read. `wcli doctor` runs a JSON checklist (config, keyring, network, clock, token), each failing check with its own hint. It always exits 0; read its `ok` field. Then ask for data:
 
 ```sh
-withings doctor --pretty
-withings weight --latest --pretty
+wcli doctor --pretty
+wcli weight --latest --pretty
 ```
 
 You bring your own Withings developer app, so your data goes from Withings to your machine and nowhere else. There is no hosted service in the middle and no account with this project.
 
-Nothing here needs an account to try: `withings schema --summary`, `--dry-run`, and `withings doctor` all work before you log in.
+Nothing here needs an account to try: `wcli schema --summary`, `--dry-run`, and `wcli doctor` all work before you log in.
+
+The command was called `withings` before v0.2.0 and there is no alias: if you installed the old cask, run `brew uninstall withings` first, and point scripts and MCP client configs at `wcli`.
 
 ## Data: the whole Withings API, as commands
 
 Seven decoded commands cover everyday data. They read Measure Getmeas (or the User service) and return one record per value with the unit already applied:
 
-- `withings weight`: weight history in kilograms.
-- `withings body`: body composition from the scale (weight, fat ratio, fat mass, fat-free mass, muscle mass, bone mass, hydration, and more).
-- `withings bp`: systolic and diastolic blood pressure and pulse.
-- `withings measures`: any measure types, chosen with `--types` (keys such as `weight,fat_ratio,spo2,temperature`, or numeric ids). Default: all types.
-- `withings devices`: User v2, Getdevice. Devices with model, type, battery, and last sync.
-- `withings goals`: User v2, Getgoals. Daily steps, sleep duration, and target weight.
-- `withings whoami`: user id, scopes, and demo flag from the stored credentials. No network call.
+- `wcli weight`: weight history in kilograms.
+- `wcli body`: body composition from the scale (weight, fat ratio, fat mass, fat-free mass, muscle mass, bone mass, hydration, and more).
+- `wcli bp`: systolic and diastolic blood pressure and pulse.
+- `wcli measures`: any measure types, chosen with `--types` (keys such as `weight,fat_ratio,spo2,temperature`, or numeric ids). Default: all types.
+- `wcli devices`: User v2, Getdevice. Devices with model, type, battery, and last sync.
+- `wcli goals`: User v2, Getgoals. Daily steps, sleep duration, and target weight.
+- `wcli whoami`: user id, scopes, and demo flag from the stored credentials. No network call.
 
 Flags on `measures`, `weight`, `body`, and `bp`: `--start`, `--end`, `--last-update`, `--latest`, `--category`, `--offset`, `--all` (plus `--types` on `measures`). The default window is the last 30 days.
 
-Every Withings service action is also a raw command, `withings <service> <action>`, that prints Withings' response body unchanged. Flag names are the vendor's parameter names (`--startdateymd`, `--data-fields`, and so on). The everyday ones:
+Every Withings service action is also a raw command, `wcli <service> <action>`, that prints Withings' response body unchanged. Flag names are the vendor's parameter names (`--startdateymd`, `--data-fields`, and so on). The everyday ones:
 
-- `withings measure getmeas`: Measure, Getmeas. Measures as raw value and unit groups.
-- `withings measure getactivity`: Measure v2, Getactivity. Daily steps, distance, elevation, calories, heart rate zones.
-- `withings measure getintradayactivity`: Measure v2, Getintradayactivity. High-frequency activity data, at most 24 hours per call.
-- `withings measure getworkouts`: Measure v2, Getworkouts. Workout summaries.
-- `withings sleep get`: Sleep v2, Get. High-frequency sleep data with sleep stages, at most 24 hours per call.
-- `withings sleep getsummary`: Sleep v2, Getsummary. One summary per night.
-- `withings heart list`, `withings heart get`: Heart v2. ECG recordings with AFib classification, and the signal of one recording (`--signalid`).
-- `withings stetho list`, `withings stetho get`: Stetho v2. Stethoscope recordings, and the audio signal of one recording.
-- `withings notify subscribe | list | get | update | revoke`: Notify. Notification (webhook) subscriptions for new data.
+- `wcli measure getmeas`: Measure, Getmeas. Measures as raw value and unit groups.
+- `wcli measure getactivity`: Measure v2, Getactivity. Daily steps, distance, elevation, calories, heart rate zones.
+- `wcli measure getintradayactivity`: Measure v2, Getintradayactivity. High-frequency activity data, at most 24 hours per call.
+- `wcli measure getworkouts`: Measure v2, Getworkouts. Workout summaries.
+- `wcli sleep get`: Sleep v2, Get. High-frequency sleep data with sleep stages, at most 24 hours per call.
+- `wcli sleep getsummary`: Sleep v2, Getsummary. One summary per night.
+- `wcli heart list`, `wcli heart get`: Heart v2. ECG recordings with AFib classification, and the signal of one recording (`--signalid`).
+- `wcli stetho list`, `wcli stetho get`: Stetho v2. Stethoscope recordings, and the audio signal of one recording.
+- `wcli notify subscribe | list | get | update | revoke`: Notify. Notification (webhook) subscriptions for new data.
 
 Local commands:
 
-- `withings auth login | status | refresh | logout`: Manage credentials.
-- `withings doctor`: Onboarding diagnostics as JSON.
-- `withings schema`: Emit the JSON manifest of all commands, flags, and exit codes.
-- `withings mcp serve`: Run the MCP server on stdio.
-- `withings version`: Version, commit, and build date as JSON.
+- `wcli auth login | status | refresh | logout`: Manage credentials.
+- `wcli doctor`: Onboarding diagnostics as JSON.
+- `wcli schema`: Emit the JSON manifest of all commands, flags, and exit codes.
+- `wcli mcp serve`: Run the MCP server on stdio.
+- `wcli version`: Version, commit, and build date as JSON.
 
 In all there are 63 raw commands across 16 services. 22 work with any self-serve developer app. 41 are partner-only, for companies with a Withings contract; they carry `"audience": "partner"` in the schema, and anyone else gets a `forbidden` error (exit code 8).
 
@@ -87,7 +89,7 @@ Reading data changes nothing. Commands that change something at Withings carry `
 Example (example data, not a real reading; the response is abridged, the real one also carries `type`, `grpid`, `deviceid`, `category`, `attrib`, `offset`, `timezone`, `updatetime`, and `window`):
 
 ```sh
-$ withings weight --latest --pretty
+$ wcli weight --latest --pretty
 {
   "measures": [
     { "time": "2026-11-30T13:00:00+01:00",
@@ -99,20 +101,20 @@ $ withings weight --latest --pretty
 }
 ```
 
-Withings sends each measure as value times 10 to the power of unit. The decoded commands do that arithmetic (72300 with exponent -3 is 72.3 kg) and keep the original in `raw`. The raw command `withings measure getmeas` returns the untouched integers.
+Withings sends each measure as value times 10 to the power of unit. The decoded commands do that arithmetic (72300 with exponent -3 is 72.3 kg) and keep the original in `raw`. The raw command `wcli measure getmeas` returns the untouched integers.
 
 More examples of the command shape:
 
 ```sh
-withings weight --latest
-withings body --start 2026-11-01
-withings bp --latest
-withings measures --types weight,fat_ratio --start 2026-11-01 --end 2026-11-30
-withings heart list
-withings sleep getsummary
-withings sleep get --startdate 2026-11-29
-withings measure getactivity --startdateymd 2026-11-01
-withings measure getworkouts --all
+wcli weight --latest
+wcli body --start 2026-11-01
+wcli bp --latest
+wcli measures --types weight,fat_ratio --start 2026-11-01 --end 2026-11-30
+wcli heart list
+wcli sleep getsummary
+wcli sleep get --startdate 2026-11-29
+wcli measure getactivity --startdateymd 2026-11-01
+wcli measure getworkouts --all
 ```
 
 ## The agent contract
@@ -120,7 +122,7 @@ withings measure getworkouts --all
 A language model is the primary user, so the interface is a contract instead of a display. Eight things hold across the tool.
 
 1. stdout is JSON, always. Exactly one of: a single JSON document, an NDJSON stream ending in a summary line, or an error envelope. Never a table, a spinner, or a partial line. Pass `--pretty` when a person is reading.
-2. One manifest instead of `--help`. `withings schema` prints every command, flag, enum, OAuth scope, output shape, and exit code as JSON, reflected off the command tree of the binary that is running. `withings schema --summary` is a compact index and `withings schema weight` scopes it to one command. Load the summary once at the start of a session.
+2. One manifest instead of `--help`. `wcli schema` prints every command, flag, enum, OAuth scope, output shape, and exit code as JSON, reflected off the command tree of the binary that is running. `wcli schema --summary` is a compact index and `wcli schema weight` scopes it to one command. Load the summary once at the start of a session.
 3. A typed error envelope. Every failure has the same shape on stdout, and `kind` always agrees with the process exit code.
 4. Streams that say when they are done. `--all` follows pagination and streams one record per line, then exactly one summary line.
 5. Secrets stay out of the context window. OAuth tokens and your client secret live in the operating system keyring (macOS Keychain, Windows Credential Manager, Secret Service on Linux), or in an encrypted file where no keyring is reachable. The 3-hour access token is refreshed for you, and the managed commands never print a token. For a script, the `WITHINGS_TOKEN` environment variable supplies an access token directly; it is used as-is and never refreshed.
@@ -130,19 +132,19 @@ A language model is the primary user, so the interface is a contract instead of 
 
 ### Error envelope
 
-Real output of `withings weight` before logging in (exit code 2):
+Real output of `wcli weight` before logging in (exit code 2):
 
 ```json
-{"error":{"kind":"auth","code":2,"reason":"no_credentials","message":"no Withings credentials are configured","hint":"run 'withings auth login', or set WITHINGS_TOKEN to an access token"}}
+{"error":{"kind":"auth","code":2,"reason":"no_credentials","message":"no Withings credentials are configured","hint":"run 'wcli auth login', or set WITHINGS_TOKEN to an access token"}}
 ```
 
 Branch on `.error.kind` or the exit code (they always agree), and read `.error.hint` for the next step. When Withings itself refused the call, `status` carries its status number.
 
 - 0 ok: success, continue.
 - 1 internal: internal error (a bug). Report it as is, do not retry blindly.
-- 2 auth: missing, invalid, or expired credentials. Run `withings auth login`, do not loop.
-- 3 usage: bad flag, value, or date, caught locally or reported by Withings. Fix the call using `withings schema`.
-- 4 config: config directory or keyring problem. Run `withings doctor`.
+- 2 auth: missing, invalid, or expired credentials. Run `wcli auth login`, do not loop.
+- 3 usage: bad flag, value, or date, caught locally or reported by Withings. Fix the call using `wcli schema`.
+- 4 config: config directory or keyring problem. Run `wcli doctor`.
 - 5 api: Withings failed or refused the request for another reason. Inspect `.error.reason` and `.error.status`.
 - 6 network: network failure or timeout reaching Withings. Retry with backoff.
 - 7 ratelimit: rate limited (120 requests a minute per app on the free plan). Wait 60 seconds, then retry with backoff.
@@ -153,7 +155,7 @@ Branch on `.error.kind` or the exit code (they always agree), and read `.error.h
 Example data, records shortened:
 
 ```sh
-$ withings bp --all
+$ wcli bp --all
 {"key":"systolic_bp","value":118,"unit":"mmHg",...}
 {"key":"diastolic_bp","value":76,"unit":"mmHg",...}
 {"key":"heart_pulse","value":61,"unit":"bpm",...}
@@ -167,7 +169,7 @@ The stream always ends with exactly one summary line. If a later page fails, the
 Real output:
 
 ```sh
-$ withings notify subscribe --appli 1 --callbackurl https://example.com/hook --dry-run --pretty
+$ wcli notify subscribe --appli 1 --callbackurl https://example.com/hook --dry-run --pretty
 {
   "dry_run": true,
   "sent": false,
@@ -179,7 +181,7 @@ $ withings notify subscribe --appli 1 --callbackurl https://example.com/hook --d
   "headers": {
     "Authorization": "Bearer <redacted>",
     "Content-Type": "application/x-www-form-urlencoded",
-    "User-Agent": "withings-cli/0.1.0"
+    "User-Agent": "withings-cli/0.2.0"
   },
   "params": {
     "action": "subscribe",
@@ -193,18 +195,18 @@ Run it before any mutating command and show the user the request.
 
 ## MCP server
 
-`withings mcp serve` speaks the Model Context Protocol over stdio, using the credentials stored by `withings auth login`. The decoded commands and the API endpoints become tools, driven by the same registry as the CLI and the schema manifest, so the three cannot drift apart. A failed tool call returns the same error envelope.
+`wcli mcp serve` speaks the Model Context Protocol over stdio, using the credentials stored by `wcli auth login`. The decoded commands and the API endpoints become tools, driven by the same registry as the CLI and the schema manifest, so the three cannot drift apart. A failed tool call returns the same error envelope.
 
 Claude Code:
 
 ```sh
-claude mcp add withings -- withings mcp serve
+claude mcp add withings -- wcli mcp serve
 ```
 
 Codex:
 
 ```sh
-codex mcp add withings -- withings mcp serve
+codex mcp add withings -- wcli mcp serve
 ```
 
 Any other MCP client:
@@ -213,7 +215,7 @@ Any other MCP client:
 {
   "mcpServers": {
     "withings": {
-      "command": "withings",
+      "command": "wcli",
       "args": ["mcp", "serve"]
     }
   }
@@ -222,19 +224,19 @@ Any other MCP client:
 
 Tool gating. A session starts read-only:
 
-- `withings mcp serve`: public, read-only tools only (the decoded commands, the public read endpoints, login status, and version).
-- `withings mcp serve --allow-write`: adds the mutating tools, such as notification subscriptions. Each one takes `dry_run`.
-- `withings mcp serve --partner`: adds the partner-only endpoints, which need a Withings partner contract.
+- `wcli mcp serve`: public, read-only tools only (the decoded commands, the public read endpoints, login status, and version).
+- `wcli mcp serve --allow-write`: adds the mutating tools, such as notification subscriptions. Each one takes `dry_run`.
+- `wcli mcp serve --partner`: adds the partner-only endpoints, which need a Withings partner contract.
 
 Tools that would return OAuth tokens are never exposed, whatever the flags. Tool arguments are the CLI flags in snake_case. There is no `--all` over MCP: each call returns one page, and you page with `offset`.
 
 ## Authentication
 
-withings uses the OAuth2 authorization-code flow with your own Withings developer app. `withings auth login` runs the browser consent step and stores tokens in the OS keyring; `withings auth status` reports what is stored without printing a token; `withings auth refresh` refreshes the access token now; `withings auth logout` revokes the grant at Withings and removes the stored credentials. Access tokens last 3 hours and are refreshed automatically.
+wcli uses the OAuth2 authorization-code flow with your own Withings developer app. `wcli auth login` runs the browser consent step and stores tokens in the OS keyring; `wcli auth status` reports what is stored without printing a token; `wcli auth refresh` refreshes the access token now; `wcli auth logout` revokes the grant at Withings and removes the stored credentials. Access tokens last 3 hours and are refreshed automatically.
 
-Headless and remote machines: `withings auth login --print-url` prints the authorize URL as JSON (it needs `WITHINGS_CLIENT_ID`). Have the user open it and approve, then run `withings auth login --code '<the full redirected URL>'` (it needs `WITHINGS_CLIENT_SECRET`). The code in the redirect is valid for 30 seconds.
+Headless and remote machines: `wcli auth login --print-url` prints the authorize URL as JSON (it needs `WITHINGS_CLIENT_ID`). Have the user open it and approve, then run `wcli auth login --code '<the full redirected URL>'` (it needs `WITHINGS_CLIENT_SECRET`). The code in the redirect is valid for 30 seconds.
 
-Demo user: Withings has no public test environment. The equivalent is its demo user, an account with dummy data: `withings auth login --demo`. You still need a developer app, but no devices.
+Demo user: Withings has no public test environment. The equivalent is its demo user, an account with dummy data: `wcli auth login --demo`. You still need a developer app, but no devices.
 
 Token override: set `WITHINGS_TOKEN` to an access token to use it in place of the stored credentials. It is never refreshed.
 
@@ -247,6 +249,6 @@ Token override: set `WITHINGS_TOKEN` to an access token to use it in place of th
 - Homebrew tap: https://github.com/withingscli/homebrew-withings
 - Withings developer portal: https://developer.withings.com/
 - Withings API reference: https://developer.withings.com/api-reference
-- Author: https://akeemjenkins.com (Akeem Jenkins, who designed and built withings)
+- Author: https://akeemjenkins.com (Akeem Jenkins, who designed and built wcli)
 
-withings is unofficial. It is not affiliated with, endorsed by, or sponsored by Withings. "Withings" is a trademark of its owner.
+wcli is unofficial. It is not affiliated with, endorsed by, or sponsored by Withings. "Withings" is a trademark of its owner.

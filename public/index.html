@@ -3,39 +3,39 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>withings: your body metrics, on the record for your agent</title>
-<meta name="description" content="An agent-first CLI and MCP server for the Withings Health Data API. Weight, body composition, blood pressure, sleep, activity and ECG as JSON an AI agent can read. All 63 Withings API actions as commands. Unofficial, open source.">
+<title>wcli, the Withings CLI: your body metrics, on the record for your agent</title>
+<meta name="description" content="wcli is the agent-first CLI and MCP server for the Withings Health Data API. Weight, body composition, blood pressure, sleep, activity and ECG as JSON an AI agent can read. All 63 Withings API actions as commands. Unofficial, open source.">
 <meta name="theme-color" content="#fbf4f1" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#060b09" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
 <link rel="canonical" href="https://withingscli.com/">
-<meta property="og:title" content="withings: your body metrics, on the record for your agent">
-<meta property="og:description" content="An agent-first CLI and MCP server for the Withings Health Data API. JSON on stdout, a typed error envelope, a dry run for every API call, a built-in MCP server.">
+<meta property="og:title" content="wcli, the Withings CLI: your body metrics, on the record for your agent">
+<meta property="og:description" content="wcli is the agent-first CLI and MCP server for the Withings Health Data API. JSON on stdout, a typed error envelope, a dry run for every API call, a built-in MCP server.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://withingscli.com/">
 <meta property="og:image" content="https://withingscli.com/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="withings: a strip chart of body weight over twelve weeks beside the command that produced it.">
+<meta property="og:image:alt" content="wcli: a strip chart of body weight over twelve weeks beside the command that produced it.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://withingscli.com/og.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="alternate" type="text/plain" title="withings llms.txt" href="/llms.txt">
-<link rel="alternate" type="text/markdown" title="withings (full text for LLMs)" href="/llms-full.txt">
+<link rel="alternate" type="text/plain" title="wcli llms.txt" href="/llms.txt">
+<link rel="alternate" type="text/markdown" title="wcli (full text for LLMs)" href="/llms-full.txt">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
-  "name": "withings",
-  "alternateName": "withings CLI",
+  "name": "wcli",
+  "alternateName": "Withings CLI",
   "applicationCategory": "DeveloperApplication",
   "operatingSystem": "macOS, Linux, Windows",
-  "softwareVersion": "0.1.0",
+  "softwareVersion": "0.2.0",
   "url": "https://withingscli.com",
   "downloadUrl": "https://github.com/withingscli/withings/releases",
   "codeRepository": "https://github.com/withingscli/withings",
   "license": "https://www.apache.org/licenses/LICENSE-2.0",
-  "description": "An unofficial, agent-first CLI and MCP server for the Withings Health Data API. It gives an AI agent access to a person's own Withings data: weight, body composition, blood pressure, heart rate, SpO2, temperature, activity, workouts, sleep and ECG.",
+  "description": "wcli is an unofficial, agent-first CLI and MCP server for the Withings Health Data API. It gives an AI agent access to a person's own Withings data: weight, body composition, blood pressure, heart rate, SpO2, temperature, activity, workouts, sleep and ECG.",
   "keywords": "Withings, Withings API, CLI, MCP server, health data, weight, body composition, blood pressure, sleep, ECG, AI agent, Claude, Codex",
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
   "author": { "@type": "Person", "name": "Akeem Jenkins", "url": "https://akeemjenkins.com" },
@@ -316,9 +316,9 @@
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="/" aria-label="withings CLI home">
+    <a class="brand" href="/" aria-label="wcli home">
       <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0a110e"/><path d="M4 18h6l2.5-7 4 13 3-9 1.5 3H23" fill="none" stroke="#5fe3a1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="24.5" y="16.6" width="4" height="2.8" fill="#5fe3a1"/></svg>
-      withings <small>unofficial</small>
+      wcli <small>unofficial</small>
     </a>
     <nav class="main" aria-label="Sections">
       <a class="hide-s" href="#channels">Data</a>
@@ -339,12 +339,12 @@
 <div class="hero">
   <div class="wrap hero-grid">
     <div>
-      <div class="label"><b>v0.1.0</b> &middot; Apache-2.0 &middot; CLI + MCP server</div>
+      <div class="label"><b>v0.2.0</b> &middot; Apache-2.0 &middot; CLI + MCP server</div>
       <h1>Every reading, <strong>on the record</strong> for your agent.</h1>
-      <p class="lede"><code>withings</code> is an agent-first command line tool and MCP server for the Withings Health Data API. Your scale, blood pressure cuff, sleep mat and watch already keep a record of your body over time. This hands that record to an AI agent as JSON it can parse, never prose it has to guess at.</p>
+      <p class="lede"><code>wcli</code>, short for Withings CLI, is an agent-first command line tool and MCP server for the Withings Health Data API. Your scale, blood pressure cuff, sleep mat and watch already keep a record of your body over time. This hands that record to an AI agent as JSON it can parse, never prose it has to guess at.</p>
       <div class="cmd">
-        <code>brew install withingscli/withings/withings</code>
-        <button class="copy" type="button" data-copy="brew install withingscli/withings/withings" aria-label="Copy the Homebrew install command">Copy</button>
+        <code>brew install withingscli/withings/wcli</code>
+        <button class="copy" type="button" data-copy="brew install withingscli/withings/wcli" aria-label="Copy the Homebrew install command">Copy</button>
       </div>
       <p class="hero-meta">Homebrew on macOS and Linux. Or grab a binary from <a href="https://github.com/withingscli/withings/releases">GitHub releases</a> (macOS, Linux, Windows), or <a href="#start">install with Go</a>.</p>
     </div>
@@ -363,7 +363,7 @@
         <polyline class="trace" pathLength="1" points="40.0,69.5 58.3,57.2 76.6,88.8 94.9,98.2 113.1,85.0 131.4,109.0 149.7,125.3 168.0,99.3 186.3,99.2 204.6,120.9 222.9,105.7 241.1,101.4 259.4,137.1 277.7,142.9 296.0,128.3 314.3,150.3 332.6,158.9 350.9,130.6 369.1,135.9 387.4,159.7 405.7,146.8 424.0,149.3 442.3,185.3 460.6,184.3 478.9,167.1 497.1,187.2 515.4,190.5 533.7,163.8 552.0,176.9 570.3,203.1 588.6,191.3 606.9,197.4 625.1,230.0 643.4,220.7 661.7,201.9 680.0,222.3"/>
         <circle class="last" cx="680" cy="222.3" r="6"/>
       </svg>
-      <pre aria-label="Example command and output"><span class="p">$</span> withings weight --latest --pretty
+      <pre aria-label="Example command and output"><span class="p">$</span> wcli weight --latest --pretty
 {
   <span class="k">"measures"</span>: [
     { <span class="k">"time"</span>: <span class="s">"2026-11-30T13:00:00+01:00"</span>,
@@ -385,7 +385,7 @@
         <div class="label"><b>Data</b> &middot; four channels, one record</div>
         <h2>The whole Withings API, <strong>as commands</strong>.</h2>
       </div>
-      <p>Seven decoded commands cover everyday data: <code>weight</code>, <code>body</code>, <code>bp</code>, <code>measures</code>, <code>devices</code>, <code>goals</code> and <code>whoami</code>. Every Withings service action is also a raw command, <code>withings &lt;service&gt; &lt;action&gt;</code>. An agent never has to remember any of them, because <code>withings schema</code> lists every command, flag and exit code that the installed binary really has.</p>
+      <p>Seven decoded commands cover everyday data: <code>weight</code>, <code>body</code>, <code>bp</code>, <code>measures</code>, <code>devices</code>, <code>goals</code> and <code>whoami</code>. Every Withings service action is also a raw command, <code>wcli &lt;service&gt; &lt;action&gt;</code>. An agent never has to remember any of them, because <code>wcli schema</code> lists every command, flag and exit code that the installed binary really has.</p>
     </div>
 
     <div class="channels">
@@ -396,8 +396,8 @@
           <p>Weight, fat ratio, fat mass, fat-free mass, muscle mass, bone mass and hydration, decoded to one record per value with the unit already applied.</p>
         </div>
         <svg viewBox="0 0 400 96" preserveAspectRatio="none" aria-hidden="true"><path class="g" d="M0 48H400"/><polyline class="t" points="0,22 36,26 72,20 108,34 144,30 180,44 216,40 252,56 288,52 324,66 360,62 400,74"/></svg>
-        <pre><span class="p">$</span> withings weight --latest
-<span class="p">$</span> withings body --start 2026-11-01</pre>
+        <pre><span class="p">$</span> wcli weight --latest
+<span class="p">$</span> wcli body --start 2026-11-01</pre>
       </article>
 
       <article class="ch">
@@ -407,8 +407,8 @@
           <p>Systolic and diastolic pressure with pulse from <code>bp</code>, SpO2 and temperature through <code>measures --types</code>, plus ECG recordings and their signals from the heart service.</p>
         </div>
         <svg viewBox="0 0 400 96" preserveAspectRatio="none" aria-hidden="true"><path class="g" d="M0 48H400"/><path class="t" d="M0 56h40l8-5 8 5h14l5 8 9-52 9 62 6-18h18l10-9 10 9h44l8-5 8 5h14l5 8 9-52 9 62 6-18h18l10-9 10 9h44l8-5 8 5h14l5 8 9-52 9 62 6-18h13"/></svg>
-        <pre><span class="p">$</span> withings bp --latest
-<span class="p">$</span> withings heart list</pre>
+        <pre><span class="p">$</span> wcli bp --latest
+<span class="p">$</span> wcli heart list</pre>
       </article>
 
       <article class="ch">
@@ -418,8 +418,8 @@
           <p>One summary per night (durations, stages, heart rate, breathing) and the high-frequency series with sleep stages, 24 hours per call.</p>
         </div>
         <svg viewBox="0 0 400 96" preserveAspectRatio="none" aria-hidden="true"><path class="g" d="M0 48H400"/><path class="b" d="M0 14H400V82H0z" opacity="0"/><path class="t" d="M0 18h22v24h30v36h46V42h34V24h28v18h40v36h38V42h30V24h44v18h36v36h30V42h22V18"/></svg>
-        <pre><span class="p">$</span> withings sleep getsummary
-<span class="p">$</span> withings sleep get --startdate 2026-11-29</pre>
+        <pre><span class="p">$</span> wcli sleep getsummary
+<span class="p">$</span> wcli sleep get --startdate 2026-11-29</pre>
       </article>
 
       <article class="ch">
@@ -429,35 +429,35 @@
           <p>Daily totals for steps, distance and calories, high-frequency samples within a day, and workout summaries.</p>
         </div>
         <svg viewBox="0 0 400 96" preserveAspectRatio="none" aria-hidden="true"><path class="g" d="M0 82H400"/><g class="f"><rect x="14" y="50" width="20" height="32"/><rect x="48" y="38" width="20" height="44"/><rect x="82" y="58" width="20" height="24"/><rect x="116" y="26" width="20" height="56"/><rect x="150" y="44" width="20" height="38"/><rect x="184" y="16" width="20" height="66"/><rect x="218" y="62" width="20" height="20"/><rect x="252" y="40" width="20" height="42"/><rect x="286" y="30" width="20" height="52"/><rect x="320" y="52" width="20" height="30"/><rect x="354" y="22" width="20" height="60"/></g><path class="t2" d="M0 34H400" stroke-dasharray="5 5"/></svg>
-        <pre><span class="p">$</span> withings measure getactivity --startdateymd 2026-11-01
-<span class="p">$</span> withings measure getworkouts --all</pre>
+        <pre><span class="p">$</span> wcli measure getactivity --startdateymd 2026-11-01
+<span class="p">$</span> wcli measure getworkouts --all</pre>
       </article>
     </div>
 
     <div style="height:28px"></div>
     <div class="table-wrap">
       <table>
-        <caption class="label">Coverage &middot; the everyday commands, as reported by <b>withings schema</b></caption>
+        <caption class="label">Coverage &middot; the everyday commands, as reported by <b>wcli schema</b></caption>
         <thead><tr><th scope="col">Command</th><th scope="col">Withings service</th><th scope="col">What comes back</th></tr></thead>
         <tbody>
-          <tr><td><code>withings weight</code> &middot; <code>body</code> &middot; <code>bp</code> &middot; <code>measures</code></td><td>Measure &middot; Getmeas, decoded</td><td>One record per value with the unit applied: weight, body composition, blood pressure, pulse, SpO2, temperature and the other measure types</td></tr>
-          <tr><td><code>withings measure getmeas</code></td><td>Measure &middot; Getmeas</td><td>The same measures as raw value and unit groups</td></tr>
-          <tr><td><code>withings measure getactivity</code></td><td>Measure v2 &middot; Getactivity</td><td>Daily steps, distance, elevation, calories, heart rate zones</td></tr>
-          <tr><td><code>withings measure getintradayactivity</code></td><td>Measure v2 &middot; Getintradayactivity</td><td>High-frequency activity data, at most 24 hours per call</td></tr>
-          <tr><td><code>withings measure getworkouts</code></td><td>Measure v2 &middot; Getworkouts</td><td>Workout summaries</td></tr>
-          <tr><td><code>withings sleep get</code></td><td>Sleep v2 &middot; Get</td><td>High-frequency sleep data with sleep stages, at most 24 hours per call</td></tr>
-          <tr><td><code>withings sleep getsummary</code></td><td>Sleep v2 &middot; Getsummary</td><td>One summary per night</td></tr>
-          <tr><td><code>withings heart list</code> &middot; <code>heart get</code></td><td>Heart v2 &middot; List, Get</td><td>ECG recordings with AFib classification, and the signal of one recording</td></tr>
-          <tr><td><code>withings stetho list</code> &middot; <code>stetho get</code></td><td>Stetho v2 &middot; List, Get</td><td>Stethoscope recordings, and the audio signal of one recording</td></tr>
-          <tr><td><code>withings devices</code></td><td>User v2 &middot; Getdevice, decoded</td><td>Devices with model, type, battery and last sync</td></tr>
-          <tr><td><code>withings goals</code></td><td>User v2 &middot; Getgoals, decoded</td><td>Daily steps, sleep duration and target weight</td></tr>
-          <tr><td><code>withings notify subscribe</code> &middot; <code>list</code> &middot; <code>get</code> &middot; <code>update</code> &middot; <code>revoke</code></td><td>Notify</td><td>Notification (webhook) subscriptions for new data</td></tr>
-          <tr><td><code>withings whoami</code> &middot; <code>auth</code> &middot; <code>doctor</code> &middot; <code>schema</code> &middot; <code>mcp serve</code></td><td>Local</td><td>Who is logged in, login, diagnostics, the JSON manifest, the MCP server</td></tr>
+          <tr><td><code>wcli weight</code> &middot; <code>body</code> &middot; <code>bp</code> &middot; <code>measures</code></td><td>Measure &middot; Getmeas, decoded</td><td>One record per value with the unit applied: weight, body composition, blood pressure, pulse, SpO2, temperature and the other measure types</td></tr>
+          <tr><td><code>wcli measure getmeas</code></td><td>Measure &middot; Getmeas</td><td>The same measures as raw value and unit groups</td></tr>
+          <tr><td><code>wcli measure getactivity</code></td><td>Measure v2 &middot; Getactivity</td><td>Daily steps, distance, elevation, calories, heart rate zones</td></tr>
+          <tr><td><code>wcli measure getintradayactivity</code></td><td>Measure v2 &middot; Getintradayactivity</td><td>High-frequency activity data, at most 24 hours per call</td></tr>
+          <tr><td><code>wcli measure getworkouts</code></td><td>Measure v2 &middot; Getworkouts</td><td>Workout summaries</td></tr>
+          <tr><td><code>wcli sleep get</code></td><td>Sleep v2 &middot; Get</td><td>High-frequency sleep data with sleep stages, at most 24 hours per call</td></tr>
+          <tr><td><code>wcli sleep getsummary</code></td><td>Sleep v2 &middot; Getsummary</td><td>One summary per night</td></tr>
+          <tr><td><code>wcli heart list</code> &middot; <code>heart get</code></td><td>Heart v2 &middot; List, Get</td><td>ECG recordings with AFib classification, and the signal of one recording</td></tr>
+          <tr><td><code>wcli stetho list</code> &middot; <code>stetho get</code></td><td>Stetho v2 &middot; List, Get</td><td>Stethoscope recordings, and the audio signal of one recording</td></tr>
+          <tr><td><code>wcli devices</code></td><td>User v2 &middot; Getdevice, decoded</td><td>Devices with model, type, battery and last sync</td></tr>
+          <tr><td><code>wcli goals</code></td><td>User v2 &middot; Getgoals, decoded</td><td>Daily steps, sleep duration and target weight</td></tr>
+          <tr><td><code>wcli notify subscribe</code> &middot; <code>list</code> &middot; <code>get</code> &middot; <code>update</code> &middot; <code>revoke</code></td><td>Notify</td><td>Notification (webhook) subscriptions for new data</td></tr>
+          <tr><td><code>wcli whoami</code> &middot; <code>auth</code> &middot; <code>doctor</code> &middot; <code>schema</code> &middot; <code>mcp serve</code></td><td>Local</td><td>Who is logged in, login, diagnostics, the JSON manifest, the MCP server</td></tr>
         </tbody>
       </table>
     </div>
     <p class="note">Service names are the ones in the <a href="https://developer.withings.com/api-reference">Withings API reference</a>. In all there are 63 raw commands across 16 services: 22 work with any self-serve developer app, and 41 are partner-only, for companies with a Withings contract (anyone else gets a <code>forbidden</code> error, exit code 8). Reading data changes nothing. The commands that do change something at Withings are marked <code>mutating</code> in the schema; for an ordinary app those are <code>notify subscribe</code>, <code>notify update</code>, <code>notify revoke</code>, <code>oauth2 revoke</code> and <code>oauth2 requesttoken</code>.</p>
-    <p class="note">Status: v0.1.0 is verified against Withings' published OpenAPI document and a strict local fake server. It has not yet been verified against a live Withings account, and the partner-only commands have not been run against a partner account.</p>
+    <p class="note">Status: v0.2.0 is verified against Withings' published OpenAPI document and a strict local fake server. It has not yet been verified against a live Withings account, and the partner-only commands have not been run against a partner account.</p>
   </div>
 </section>
 
@@ -478,24 +478,24 @@
       </div>
       <div>
         <h3>One manifest instead of <code>--help</code></h3>
-        <p><code>withings schema</code> prints every command, flag, enum, OAuth scope, output shape and exit code as JSON, reflected off the command tree of the binary that is running.</p>
-        <pre class="term"><span class="p">$</span> withings schema --summary   <span class="c"># compact index</span>
-<span class="p">$</span> withings schema weight      <span class="c"># one command in full</span>
-<span class="p">$</span> withings schema             <span class="c"># everything</span></pre>
+        <p><code>wcli schema</code> prints every command, flag, enum, OAuth scope, output shape and exit code as JSON, reflected off the command tree of the binary that is running.</p>
+        <pre class="term"><span class="p">$</span> wcli schema --summary   <span class="c"># compact index</span>
+<span class="p">$</span> wcli schema weight      <span class="c"># one command in full</span>
+<span class="p">$</span> wcli schema             <span class="c"># everything</span></pre>
       </div>
       <div>
         <h3>A typed error envelope</h3>
         <p>Every failure has the same shape, and <code>kind</code> always agrees with the process exit code. Branch on either, and read <code>hint</code> for the next step. When Withings itself refused the call, <code>status</code> carries its status number. This one is real output, wrapped to fit.</p>
-        <pre class="term" style="white-space:pre-wrap;overflow-wrap:anywhere"><span class="p">$</span> withings weight   <span class="c"># before logging in; exit code 2</span>
+        <pre class="term" style="white-space:pre-wrap;overflow-wrap:anywhere"><span class="p">$</span> wcli weight   <span class="c"># before logging in; exit code 2</span>
 {<span class="k">"error"</span>:{<span class="k">"kind"</span>:<span class="s">"auth"</span>,<span class="k">"code"</span>:<span class="n">2</span>,
   <span class="k">"reason"</span>:<span class="s">"no_credentials"</span>,
   <span class="k">"message"</span>:<span class="s">"no Withings credentials are configured"</span>,
-  <span class="k">"hint"</span>:<span class="s">"run 'withings auth login', or set WITHINGS_TOKEN to an access token"</span>}}</pre>
+  <span class="k">"hint"</span>:<span class="s">"run 'wcli auth login', or set WITHINGS_TOKEN to an access token"</span>}}</pre>
       </div>
       <div>
         <h3>Streams that say when they are done</h3>
         <p><code>--all</code> follows pagination and streams one record per line, then exactly one summary line. If a later page fails, the summary still arrives with <code>"ok":false</code> and the error inside. Example data, records shortened.</p>
-        <pre class="term"><span class="p">$</span> withings bp --all
+        <pre class="term"><span class="p">$</span> wcli bp --all
 {<span class="k">"key"</span>:<span class="s">"systolic_bp"</span>,<span class="k">"value"</span>:<span class="n">118</span>,<span class="k">"unit"</span>:<span class="s">"mmHg"</span>,<span class="c">...</span>}
 {<span class="k">"key"</span>:<span class="s">"diastolic_bp"</span>,<span class="k">"value"</span>:<span class="n">76</span>,<span class="k">"unit"</span>:<span class="s">"mmHg"</span>,<span class="c">...</span>}
 {<span class="k">"key"</span>:<span class="s">"heart_pulse"</span>,<span class="k">"value"</span>:<span class="n">61</span>,<span class="k">"unit"</span>:<span class="s">"bpm"</span>,<span class="c">...</span>}
@@ -512,7 +512,7 @@
       <div>
         <h3>A dry run for every raw command</h3>
         <p><code>--dry-run</code> validates the flags, prints the exact request with secrets redacted and sends nothing. It needs no credentials. Real output:</p>
-        <pre class="term"><span class="p">$</span> withings notify subscribe --appli 1 \
+        <pre class="term"><span class="p">$</span> wcli notify subscribe --appli 1 \
     --callbackurl https://example.com/hook --dry-run --pretty
 {
   <span class="k">"dry_run"</span>: <span class="n">true</span>,
@@ -525,7 +525,7 @@
   <span class="k">"headers"</span>: {
     <span class="k">"Authorization"</span>: <span class="s">"Bearer &lt;redacted&gt;"</span>,
     <span class="k">"Content-Type"</span>: <span class="s">"application/x-www-form-urlencoded"</span>,
-    <span class="k">"User-Agent"</span>: <span class="s">"withings-cli/0.1.0"</span>
+    <span class="k">"User-Agent"</span>: <span class="s">"withings-cli/0.2.0"</span>
   },
   <span class="k">"params"</span>: {
     <span class="k">"action"</span>: <span class="s">"subscribe"</span>,
@@ -548,9 +548,9 @@
         <tbody>
           <tr><td class="num">0</td><td><code>ok</code></td><td>Success</td><td>Continue</td></tr>
           <tr><td class="num">1</td><td><code>internal</code></td><td>Internal error (a bug)</td><td>Report it as is, do not retry blindly</td></tr>
-          <tr><td class="num">2</td><td><code>auth</code></td><td>Missing, invalid or expired credentials</td><td>Run <code>withings auth login</code>, do not loop</td></tr>
-          <tr><td class="num">3</td><td><code>usage</code></td><td>Bad flag, value or date, caught locally or reported by Withings</td><td>Fix the call using <code>withings schema</code></td></tr>
-          <tr><td class="num">4</td><td><code>config</code></td><td>Config directory or keyring problem</td><td>Run <code>withings doctor</code></td></tr>
+          <tr><td class="num">2</td><td><code>auth</code></td><td>Missing, invalid or expired credentials</td><td>Run <code>wcli auth login</code>, do not loop</td></tr>
+          <tr><td class="num">3</td><td><code>usage</code></td><td>Bad flag, value or date, caught locally or reported by Withings</td><td>Fix the call using <code>wcli schema</code></td></tr>
+          <tr><td class="num">4</td><td><code>config</code></td><td>Config directory or keyring problem</td><td>Run <code>wcli doctor</code></td></tr>
           <tr><td class="num">5</td><td><code>api</code></td><td>Withings failed or refused the request for another reason</td><td>Inspect <code>.error.reason</code> and <code>.error.status</code></td></tr>
           <tr><td class="num">6</td><td><code>network</code></td><td>Network failure or timeout reaching Withings</td><td>Retry with backoff</td></tr>
           <tr><td class="num">7</td><td><code>ratelimit</code></td><td>Rate limited (120 requests a minute per app on the free plan)</td><td>Wait 60 seconds, then retry with backoff</td></tr>
@@ -568,19 +568,19 @@
         <div class="label"><b>MCP</b> &middot; the same binary, as tools</div>
         <h2>Already an <strong>MCP server</strong>.</h2>
       </div>
-      <p><code>withings mcp serve</code> speaks the Model Context Protocol over stdio, using the credentials stored by <code>withings auth login</code>. The decoded commands and the API endpoints become tools, driven by the same registry as the CLI and the schema manifest, so the three cannot drift apart. A failed tool call returns the same error envelope.</p>
+      <p><code>wcli mcp serve</code> speaks the Model Context Protocol over stdio, using the credentials stored by <code>wcli auth login</code>. The decoded commands and the API endpoints become tools, driven by the same registry as the CLI and the schema manifest, so the three cannot drift apart. A failed tool call returns the same error envelope.</p>
     </div>
     <div class="two">
       <div>
         <h3>Claude Code</h3>
         <div class="cmd">
-          <code>claude mcp add withings -- withings mcp serve</code>
-          <button class="copy" type="button" data-copy="claude mcp add withings -- withings mcp serve" aria-label="Copy the Claude Code command">Copy</button>
+          <code>claude mcp add withings -- wcli mcp serve</code>
+          <button class="copy" type="button" data-copy="claude mcp add withings -- wcli mcp serve" aria-label="Copy the Claude Code command">Copy</button>
         </div>
         <h3 style="margin-top:22px">Codex</h3>
         <div class="cmd">
-          <code>codex mcp add withings -- withings mcp serve</code>
-          <button class="copy" type="button" data-copy="codex mcp add withings -- withings mcp serve" aria-label="Copy the Codex command">Copy</button>
+          <code>codex mcp add withings -- wcli mcp serve</code>
+          <button class="copy" type="button" data-copy="codex mcp add withings -- wcli mcp serve" aria-label="Copy the Codex command">Copy</button>
         </div>
       </div>
       <div>
@@ -588,7 +588,7 @@
         <pre class="term">{
   <span class="k">"mcpServers"</span>: {
     <span class="k">"withings"</span>: {
-      <span class="k">"command"</span>: <span class="s">"withings"</span>,
+      <span class="k">"command"</span>: <span class="s">"wcli"</span>,
       <span class="k">"args"</span>: [<span class="s">"mcp"</span>, <span class="s">"serve"</span>]
     }
   }
@@ -601,9 +601,9 @@
         <caption class="label">Tool gating &middot; a session starts <b>read-only</b></caption>
         <thead><tr><th scope="col">Started as</th><th scope="col">Tools exposed</th></tr></thead>
         <tbody>
-          <tr><td><code>withings mcp serve</code></td><td>Public, read-only tools only: the decoded commands, the public read endpoints, login status and version</td></tr>
-          <tr><td><code>withings mcp serve --allow-write</code></td><td>Adds the mutating tools, such as notification subscriptions. Each one takes <code>dry_run</code></td></tr>
-          <tr><td><code>withings mcp serve --partner</code></td><td>Adds the partner-only endpoints, which need a Withings partner contract</td></tr>
+          <tr><td><code>wcli mcp serve</code></td><td>Public, read-only tools only: the decoded commands, the public read endpoints, login status and version</td></tr>
+          <tr><td><code>wcli mcp serve --allow-write</code></td><td>Adds the mutating tools, such as notification subscriptions. Each one takes <code>dry_run</code></td></tr>
+          <tr><td><code>wcli mcp serve --partner</code></td><td>Adds the partner-only endpoints, which need a Withings partner contract</td></tr>
         </tbody>
       </table>
     </div>
@@ -625,14 +625,14 @@
       <li>
         <div>
           <h3>Install the binary</h3>
-          <p>Homebrew is the short path: a cask from the <code>withingscli/homebrew-withings</code> tap that installs the prebuilt binary on macOS (Apple Silicon and Intel) and on Linux (x86_64 and arm64). Release archives for macOS, Linux and Windows are on <a href="https://github.com/withingscli/withings/releases">GitHub releases</a> with a cosign-signed checksum file, and Go users can build it directly.</p>
+          <p>Homebrew is the short path: the <code>wcli</code> cask from the <code>withingscli/homebrew-withings</code> tap that installs the prebuilt binary on macOS (Apple Silicon and Intel) and on Linux (x86_64 and arm64). Release archives for macOS, Linux and Windows are on <a href="https://github.com/withingscli/withings/releases">GitHub releases</a> with a cosign-signed checksum file, and Go users can build it directly.</p>
           <div class="cmd">
-            <code>brew install withingscli/withings/withings</code>
-            <button class="copy" type="button" data-copy="brew install withingscli/withings/withings" aria-label="Copy the Homebrew install command">Copy</button>
+            <code>brew install withingscli/withings/wcli</code>
+            <button class="copy" type="button" data-copy="brew install withingscli/withings/wcli" aria-label="Copy the Homebrew install command">Copy</button>
           </div>
           <div class="cmd">
-            <code>go install github.com/withingscli/withings/cmd/withings@latest</code>
-            <button class="copy" type="button" data-copy="go install github.com/withingscli/withings/cmd/withings@latest" aria-label="Copy the go install command">Copy</button>
+            <code>go install github.com/withingscli/withings/cmd/wcli@latest</code>
+            <button class="copy" type="button" data-copy="go install github.com/withingscli/withings/cmd/wcli@latest" aria-label="Copy the go install command">Copy</button>
           </div>
         </div>
       </li>
@@ -647,28 +647,28 @@
           <h3>Log in</h3>
           <p>The login command asks for the client ID and secret, opens the Withings consent page in your browser, captures the redirect on a local listener, and stores the resulting tokens in your keyring.</p>
           <div class="cmd">
-            <code>withings auth login</code>
-            <button class="copy" type="button" data-copy="withings auth login" aria-label="Copy the login command">Copy</button>
+            <code>wcli auth login</code>
+            <button class="copy" type="button" data-copy="wcli auth login" aria-label="Copy the login command">Copy</button>
           </div>
-          <p style="margin-top:12px">No browser on that machine? <code>withings auth login --print-url</code> prints the address to open, and <code>withings auth login --code '&lt;redirected URL&gt;'</code> finishes the login. The code is valid for 30 seconds. No devices yet? Withings has no public test environment, but <code>withings auth login --demo</code> signs in as its demo user, which has dummy data.</p>
+          <p style="margin-top:12px">No browser on that machine? <code>wcli auth login --print-url</code> prints the address to open, and <code>wcli auth login --code '&lt;redirected URL&gt;'</code> finishes the login. The code is valid for 30 seconds. No devices yet? Withings has no public test environment, but <code>wcli auth login --demo</code> signs in as its demo user, which has dummy data.</p>
         </div>
       </li>
       <li>
         <div>
           <h3>Check, then read</h3>
-          <p><code>withings doctor</code> runs a JSON checklist (config, keyring, network, clock, token), each failing check with its own hint. Then ask for data, or hand the tool to your agent.</p>
+          <p><code>wcli doctor</code> runs a JSON checklist (config, keyring, network, clock, token), each failing check with its own hint. Then ask for data, or hand the tool to your agent.</p>
           <div class="cmd">
-            <code>withings doctor --pretty</code>
-            <button class="copy" type="button" data-copy="withings doctor --pretty" aria-label="Copy the doctor command">Copy</button>
+            <code>wcli doctor --pretty</code>
+            <button class="copy" type="button" data-copy="wcli doctor --pretty" aria-label="Copy the doctor command">Copy</button>
           </div>
           <div class="cmd">
-            <code>withings weight --latest --pretty</code>
-            <button class="copy" type="button" data-copy="withings weight --latest --pretty" aria-label="Copy the weight command">Copy</button>
+            <code>wcli weight --latest --pretty</code>
+            <button class="copy" type="button" data-copy="wcli weight --latest --pretty" aria-label="Copy the weight command">Copy</button>
           </div>
         </div>
       </li>
     </ol>
-    <p class="note">Nothing here needs an account to try: <code>withings schema --summary</code>, <code>--dry-run</code> and <code>withings doctor</code> all work before you log in.</p>
+    <p class="note">Nothing here needs an account to try: <code>wcli schema --summary</code>, <code>--dry-run</code> and <code>wcli doctor</code> all work before you log in. The command was called <code>withings</code> before v0.2.0 and there is no alias: if you installed the old cask, run <code>brew uninstall withings</code> first, and point scripts and MCP client configs at <code>wcli</code>.</p>
     <p class="note">Agents: read <a href="/llms.txt">llms.txt</a> or <a href="/llms-full.txt">llms-full.txt</a>, or request this page with <code>Accept: text/markdown</code>.</p>
   </div>
 </section>
@@ -678,7 +678,7 @@
 <footer>
   <div class="wrap">
     <div class="foot-row">
-      <div><strong>withings</strong> &middot; an agent-first CLI and MCP server for the Withings Health Data API</div>
+      <div><strong>wcli</strong> &middot; the agent-first CLI and MCP server for the Withings Health Data API</div>
       <div class="foot-links">
         <a href="https://github.com/withingscli/withings">GitHub</a>
         <a href="https://github.com/withingscli/withings/releases">Releases</a>
@@ -687,7 +687,7 @@
         <a href="https://akeemjenkins.com">Akeem Jenkins</a>
       </div>
     </div>
-    <p class="disclaimer">Unofficial project. <code>withings</code> is an independent, open-source CLI for the Withings Health Data API. It is not affiliated with, endorsed by, or sponsored by Withings. "Withings" is a trademark of its owner and is used here only to describe interoperability with the Withings API. This is not a medical device and does not give medical advice. Designed and built by <a href="https://akeemjenkins.com">Akeem Jenkins</a>.</p>
+    <p class="disclaimer">Unofficial project. <code>wcli</code> is an independent, open-source CLI for the Withings Health Data API. It is not affiliated with, endorsed by, or sponsored by Withings. "Withings" is a trademark of its owner and is used here only to describe interoperability with the Withings API. This is not a medical device and does not give medical advice. Designed and built by <a href="https://akeemjenkins.com">Akeem Jenkins</a>.</p>
   </div>
 </footer>
 

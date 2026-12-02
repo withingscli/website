@@ -3,9 +3,9 @@
     {
       "anchor": "https://withingscli.com/",
       "service-doc": [
-        { "href": "https://github.com/withingscli/withings#readme", "type": "text/html", "title": "withings README: install, agent setup, commands" },
-        { "href": "https://github.com/withingscli/withings/blob/main/AGENTS.md", "type": "text/html", "title": "AGENTS.md: operating manual for a model driving the withings CLI" },
-        { "href": "https://github.com/withingscli/withings/blob/main/docs/MCP.md", "type": "text/html", "title": "withings MCP server: tools, arguments and errors" },
+        { "href": "https://github.com/withingscli/withings#readme", "type": "text/html", "title": "wcli README: install, agent setup, commands" },
+        { "href": "https://github.com/withingscli/withings/blob/main/AGENTS.md", "type": "text/html", "title": "AGENTS.md: operating manual for a model driving wcli" },
+        { "href": "https://github.com/withingscli/withings/blob/main/docs/MCP.md", "type": "text/html", "title": "wcli MCP server: tools, arguments and errors" },
         { "href": "https://developer.withings.com/api-reference", "type": "text/html", "title": "Withings Health Data API reference (the upstream API this CLI wraps)" }
       ],
       "describedby": [

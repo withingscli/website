@@ -9,9 +9,9 @@
   <g font-family="ui-monospace, SF Mono, Menlo, Consolas, monospace">
     <rect x="72" y="66" width="52" height="52" rx="11" fill="#0d1612" stroke="#1d2c26"/>
     <path d="M79 95h9l4-11 6.500 21 5-14.500 2.500 5H113" fill="none" stroke="#5fe3a1" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="140" y="102" font-size="30" font-weight="600" fill="#e2f2ea">withings</text>
+    <text x="140" y="102" font-size="30" font-weight="600" fill="#e2f2ea">wcli</text>
     <text x="1128" y="102" font-size="20" fill="#86a297" text-anchor="end" letter-spacing="3">UNOFFICIAL · APACHE-2.0</text>
-    <text x="72" y="566" font-size="26" fill="#d6eadf"><tspan fill="#5fe3a1">$ </tspan>brew install withingscli/withings/withings</text>
+    <text x="72" y="566" font-size="26" fill="#d6eadf"><tspan fill="#5fe3a1">$ </tspan>brew install withingscli/withings/wcli</text>
   </g>
   <g font-family="-apple-system, Helvetica Neue, Helvetica, Arial, sans-serif" fill="#e2f2ea">
     <text x="70" y="232" font-size="84" font-weight="300" letter-spacing="-3">Every reading,</text>

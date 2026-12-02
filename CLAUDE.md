@@ -1,6 +1,6 @@
 # withingscli.com website
 
-Marketing site for [withings](https://github.com/withingscli/withings), the
+Marketing site for [wcli](https://github.com/withingscli/withings), the
 agent-first CLI and MCP server for the Withings Health Data API. Static assets
 served by a Cloudflare Worker named `withingscli`, custom domains
 withingscli.com + www.
@@ -58,16 +58,21 @@ withingscli.com + www.
 
 ## Copy rules
 
-- Product facts come from the withings repo (`withings schema`, README,
+- The product and the command are both `wcli` (short for Withings CLI,
+  renamed from `withings` in v0.2.0). The GitHub repo, the Homebrew tap, the
+  `WITHINGS_*` environment variables, the `withings_*` MCP tool names, the
+  MCP registration key (`claude mcp add withings -- wcli mcp serve`) and the
+  `withings-cli/<version>` User-Agent keep the old name; do not rename them.
+- Product facts come from the withings repo (`wcli schema`, README,
   CHANGELOG). Never describe flags or commands the CLI doesn't report.
-- The copy was reconciled against withings v0.1.0 on 2026-12-01. Any JSON
+- The copy was reconciled against wcli v0.2.0 on 2026-12-02. Any JSON
   shown on the page is either real output of the binary (`--dry-run`, the
   no-credentials error envelope) and says so, or an abridged response shape
   labelled as example data. Keep that distinction when editing.
 - Do not state exact MCP tool counts; describe the gating (read-only by
   default, `--allow-write`, `--partner`, token-returning tools never exposed).
 - Status honesty: say what the release was verified against (the vendor
-  OpenAPI document and a fake server for v0.1.0) and do not claim live-account
+  OpenAPI document and a fake server for v0.2.0) and do not claim live-account
   verification until the withings repo does.
 - Keep `index.html`, `llms.txt`, and `llms-full.txt` telling the same story.
   Agents read the text files, humans read the page.
@@ -76,7 +81,7 @@ withingscli.com + www.
   its owner. Keep the "not a medical device" line too.
 - No invented benchmarks, user counts or testimonials.
 
-## Release checklist (when a new withings version ships)
+## Release checklist (when a new wcli version ships)
 
 1. Version in the hero label (`index.html`)
 2. `softwareVersion` in the JSON-LD block (`index.html`)
@@ -84,12 +89,13 @@ withingscli.com + www.
 4. `<lastmod>` dates in `sitemap.xml`
 5. Re-check against the new binary, in all three of `index.html`, `llms.txt`
    and `llms-full.txt`: the command table and channel examples
-   (`withings schema --summary`), the 63 / 16 / 22 / 41 command counts, the
-   exit-code table (`exit_code_docs` in `withings schema`), the two real
-   outputs (the `withings weight` no-credentials envelope and the
+   (`wcli schema --summary`), the 63 / 16 / 22 / 41 command counts, the
+   exit-code table (`exit_code_docs` in `wcli schema`), the two real
+   outputs (the `wcli weight` no-credentials envelope and the
    `notify subscribe --dry-run` request, whose User-Agent carries the
-   version), the MCP gating table (`withings mcp serve --help`), the install
-   platforms (the tap README and `.goreleaser.yaml`), and the status note
+   version), the MCP gating table (`wcli mcp serve --help`), the install
+   platforms (the tap README and `.goreleaser.yaml`), the install command
+   in `og.svg` (re-render `og.png`), and the status note
 6. Commit and push to `main`; confirm the Deploy workflow is green
 
 ## Rules

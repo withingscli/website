@@ -1,7 +1,9 @@
 # withingscli.com
 
-Marketing site for [**withings**](https://github.com/withingscli/withings), an
-agent-first CLI and MCP server for the Withings Health Data API.
+Marketing site for [**wcli**](https://github.com/withingscli/withings), the
+agent-first CLI and MCP server for the Withings Health Data API. The command
+is `wcli`, short for Withings CLI; the project, its repository and the Go
+module keep the name `withings`.
 
 A single static page (`public/index.html`) served by a Cloudflare Worker named
 `withingscli` using [static assets](https://developers.cloudflare.com/workers/static-assets/).
@@ -13,7 +15,7 @@ front of the assets (`run_worker_first`) and adds three things:
   `x-markdown-tokens` estimate and `Vary: Accept`. Browsers (no
   `text/markdown` in Accept) still get HTML. Unknown paths return a markdown 404.
 - **Link headers** (RFC 8288 / RFC 9727 section 3) on the homepage:
-  `api-catalog` → `/.well-known/api-catalog`, `service-doc` → the withings
+  `api-catalog` → `/.well-known/api-catalog`, `service-doc` → the wcli
   README, `describedby` → `/llms.txt` and `/llms-full.txt`, `alternate` → the
   markdown version, `sitemap` → `/sitemap.xml`.
 - **DataFast analytics**, when configured (see below).
@@ -159,14 +161,16 @@ by Dependabot, which checks GitHub Actions and npm dependencies weekly.
 
 ## Updating for a release
 
-When a new withings version ships, update:
+When a new wcli version ships, update:
 
 - the version in the hero label in `public/index.html`
 - `softwareVersion` in the JSON-LD block in `public/index.html`
 - the version lines in `public/llms.txt` and `public/llms-full.txt`
 - `<lastmod>` dates in `public/sitemap.xml`
 - any command, flag, count, exit code or JSON example that changed. Check
-  them against `withings schema --summary`, `withings schema <command>`,
-  `--dry-run` output and `withings mcp serve --help` from the new binary, in
+  them against `wcli schema --summary`, `wcli schema <command>`,
+  `--dry-run` output and `wcli mcp serve --help` from the new binary, in
   `public/index.html`, `public/llms.txt` and `public/llms-full.txt` alike
+- the `User-Agent` in the dry-run output (`withings-cli/<version>`), the
+  install command in `public/og.svg`, and a re-rendered `public/og.png`
 - the status note (what the release was verified against)
