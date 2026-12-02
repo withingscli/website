@@ -65,14 +65,14 @@ withingscli.com + www.
   `withings-cli/<version>` User-Agent keep the old name; do not rename them.
 - Product facts come from the withings repo (`wcli schema`, README,
   CHANGELOG). Never describe flags or commands the CLI doesn't report.
-- The copy was reconciled against wcli v0.2.0 on 2026-12-02. Any JSON
+- The copy was reconciled against wcli v0.2.1 on 2026-12-02. Any JSON
   shown on the page is either real output of the binary (`--dry-run`, the
   no-credentials error envelope) and says so, or an abridged response shape
   labelled as example data. Keep that distinction when editing.
 - Do not state exact MCP tool counts; describe the gating (read-only by
   default, `--allow-write`, `--partner`, token-returning tools never exposed).
 - Status honesty: say what the release was verified against (the vendor
-  OpenAPI document and a fake server for v0.2.0) and do not claim live-account
+  OpenAPI document and a fake server for v0.2.1) and do not claim live-account
   verification until the withings repo does.
 - Keep `index.html`, `llms.txt`, and `llms-full.txt` telling the same story.
   Agents read the text files, humans read the page.

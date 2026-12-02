@@ -2,7 +2,7 @@
 
 wcli, short for Withings CLI, is an agent-first command line tool and MCP server for the Withings Health Data API. The command is called `wcli` because it is quick to type; the project and its GitHub repository keep the name `withings`. A Withings scale, blood pressure monitor, sleep mat, or watch already keeps a record of your body over time. wcli hands that record to an AI agent (Claude, Codex, or any MCP client) as JSON it can parse, never prose it has to guess at.
 
-- Version: v0.2.0
+- Version: v0.2.1
 - License: Apache-2.0
 - Command: `wcli`
 - Platforms: macOS, Linux, Windows
@@ -11,7 +11,7 @@ wcli, short for Withings CLI, is an agent-first command line tool and MCP server
 
 Unofficial project. wcli is an independent, open-source CLI for the Withings Health Data API. It is not affiliated with, endorsed by, or sponsored by Withings. "Withings" is a trademark of its owner and is used here only to describe interoperability with the Withings API. This is not a medical device and does not give medical advice.
 
-Status: v0.2.0 is verified against Withings' published OpenAPI document and a strict local fake server. It has not yet been verified against a live Withings account, and the partner-only commands have not been run against a partner account.
+Status: v0.2.1 is verified against Withings' published OpenAPI document and a strict local fake server. It has not yet been verified against a live Withings account, and the partner-only commands have not been run against a partner account.
 
 Note for agents: run `wcli schema --summary` on the installed binary and treat the schema as the source of truth for command and flag names.
 
@@ -53,7 +53,7 @@ The command was called `withings` before v0.2.0 and there is no alias: if you in
 Seven decoded commands cover everyday data. They read Measure Getmeas (or the User service) and return one record per value with the unit already applied:
 
 - `wcli weight`: weight history in kilograms.
-- `wcli body`: body composition from the scale (weight, fat ratio, fat mass, fat-free mass, muscle mass, bone mass, hydration, and more).
+- `wcli body`: body composition from the scale (weight, fat ratio, fat mass, fat-free mass, muscle mass, bone mass, hydration, and more). It asks for all 16 readings Withings lists for the BodyFit scale, and segment readings come limb by limb with a `position_name` such as `left_arm`.
 - `wcli bp`: systolic and diastolic blood pressure and pulse.
 - `wcli measures`: any measure types, chosen with `--types` (keys such as `weight,fat_ratio,spo2,temperature`, or numeric ids). Default: all types.
 - `wcli devices`: User v2, Getdevice. Devices with model, type, battery, and last sync.
@@ -181,7 +181,7 @@ $ wcli notify subscribe --appli 1 --callbackurl https://example.com/hook --dry-r
   "headers": {
     "Authorization": "Bearer <redacted>",
     "Content-Type": "application/x-www-form-urlencoded",
-    "User-Agent": "withings-cli/0.2.0"
+    "User-Agent": "withings-cli/0.2.1"
   },
   "params": {
     "action": "subscribe",

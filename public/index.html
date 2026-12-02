@@ -30,7 +30,7 @@
   "alternateName": "Withings CLI",
   "applicationCategory": "DeveloperApplication",
   "operatingSystem": "macOS, Linux, Windows",
-  "softwareVersion": "0.2.0",
+  "softwareVersion": "0.2.1",
   "url": "https://withingscli.com",
   "downloadUrl": "https://github.com/withingscli/withings/releases",
   "codeRepository": "https://github.com/withingscli/withings",
@@ -339,7 +339,7 @@
 <div class="hero">
   <div class="wrap hero-grid">
     <div>
-      <div class="label"><b>v0.2.0</b> &middot; Apache-2.0 &middot; CLI + MCP server</div>
+      <div class="label"><b>v0.2.1</b> &middot; Apache-2.0 &middot; CLI + MCP server</div>
       <h1>Every reading, <strong>on the record</strong> for your agent.</h1>
       <p class="lede"><code>wcli</code>, short for Withings CLI, is an agent-first command line tool and MCP server for the Withings Health Data API. Your scale, blood pressure cuff, sleep mat and watch already keep a record of your body over time. This hands that record to an AI agent as JSON it can parse, never prose it has to guess at.</p>
       <div class="cmd">
@@ -393,7 +393,7 @@
         <div class="ch-body">
           <div class="label"><b>CH I</b> &middot; scale</div>
           <h3>Weight and body composition</h3>
-          <p>Weight, fat ratio, fat mass, fat-free mass, muscle mass, bone mass and hydration, decoded to one record per value with the unit already applied.</p>
+          <p>Weight, fat ratio, fat mass, fat-free mass, muscle mass, bone mass and hydration, decoded to one record per value with the unit already applied. <code>wcli body</code> asks for all 16 readings Withings lists for the BodyFit scale, and segment readings come limb by limb with a <code>position_name</code> such as <code>left_arm</code>.</p>
         </div>
         <svg viewBox="0 0 400 96" preserveAspectRatio="none" aria-hidden="true"><path class="g" d="M0 48H400"/><polyline class="t" points="0,22 36,26 72,20 108,34 144,30 180,44 216,40 252,56 288,52 324,66 360,62 400,74"/></svg>
         <pre><span class="p">$</span> wcli weight --latest
@@ -457,7 +457,7 @@
       </table>
     </div>
     <p class="note">Service names are the ones in the <a href="https://developer.withings.com/api-reference">Withings API reference</a>. In all there are 63 raw commands across 16 services: 22 work with any self-serve developer app, and 41 are partner-only, for companies with a Withings contract (anyone else gets a <code>forbidden</code> error, exit code 8). Reading data changes nothing. The commands that do change something at Withings are marked <code>mutating</code> in the schema; for an ordinary app those are <code>notify subscribe</code>, <code>notify update</code>, <code>notify revoke</code>, <code>oauth2 revoke</code> and <code>oauth2 requesttoken</code>.</p>
-    <p class="note">Status: v0.2.0 is verified against Withings' published OpenAPI document and a strict local fake server. It has not yet been verified against a live Withings account, and the partner-only commands have not been run against a partner account.</p>
+    <p class="note">Status: v0.2.1 is verified against Withings' published OpenAPI document and a strict local fake server. It has not yet been verified against a live Withings account, and the partner-only commands have not been run against a partner account.</p>
   </div>
 </section>
 
@@ -525,7 +525,7 @@
   <span class="k">"headers"</span>: {
     <span class="k">"Authorization"</span>: <span class="s">"Bearer &lt;redacted&gt;"</span>,
     <span class="k">"Content-Type"</span>: <span class="s">"application/x-www-form-urlencoded"</span>,
-    <span class="k">"User-Agent"</span>: <span class="s">"withings-cli/0.2.0"</span>
+    <span class="k">"User-Agent"</span>: <span class="s">"withings-cli/0.2.1"</span>
   },
   <span class="k">"params"</span>: {
     <span class="k">"action"</span>: <span class="s">"subscribe"</span>,
