@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>withings: your body metrics, on the record for your agent</title>
-<meta name="description" content="An agent-first CLI and MCP server for the Withings Health Data API. Weight, body composition, blood pressure, sleep, activity and ECG as JSON an AI agent can read. Unofficial, open source.">
+<meta name="description" content="An agent-first CLI and MCP server for the Withings Health Data API. Weight, body composition, blood pressure, sleep, activity and ECG as JSON an AI agent can read. All 63 Withings API actions as commands. Unofficial, open source.">
 <meta name="theme-color" content="#fbf4f1" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#060b09" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
 <link rel="canonical" href="https://withingscli.com/">
 <meta property="og:title" content="withings: your body metrics, on the record for your agent">
-<meta property="og:description" content="An agent-first CLI and MCP server for the Withings Health Data API. JSON on stdout, a typed error envelope, a built-in MCP server.">
+<meta property="og:description" content="An agent-first CLI and MCP server for the Withings Health Data API. JSON on stdout, a typed error envelope, a dry run for every API call, a built-in MCP server.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://withingscli.com/">
 <meta property="og:image" content="https://withingscli.com/og.png">
@@ -20,10 +20,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://withingscli.com/og.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<!-- AI / agent discovery: llms.txt index and a markdown mirror of this page -->
 <link rel="alternate" type="text/plain" title="withings llms.txt" href="/llms.txt">
 <link rel="alternate" type="text/markdown" title="withings (full text for LLMs)" href="/llms-full.txt">
-<!-- Structured data so LLMs and search engines understand what this is -->
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -44,23 +42,15 @@
   "isAccessibleForFree": true
 }
 </script>
-<!-- DataFast analytics. This stub only queues goal events. The tracking
-     script itself is injected by the Worker (src/index.js) when the
-     DATAFAST_WEBSITE_ID var in wrangler.jsonc is set, so the id lives in
-     exactly one place and the page works without it. -->
 <script id="datafast-queue">
   window.datafast = window.datafast || function () {
     (window.datafast.q = window.datafast.q || []).push(arguments);
   };
 </script>
 <script>
-  // Apply a saved theme choice before first paint.
   try { var t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
 <style>
-  /* Paper by day, monitor by night: the light theme is a chart-recorder
-     strip (red grid, black ink), the dark theme a bedside monitor (green
-     phosphor on black). Terminal blocks are "the monitor" in both. */
   :root {
     --sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif;
     --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace;
@@ -130,7 +120,6 @@
   body {
     margin: 0; background: var(--bg); color: var(--ink);
     font: 400 17px/1.6 var(--sans); -webkit-font-smoothing: antialiased;
-    /* chart paper: 8px minor squares, 40px major squares */
     background-image:
       linear-gradient(var(--grid-strong) 1px, transparent 1px),
       linear-gradient(90deg, var(--grid-strong) 1px, transparent 1px),
@@ -151,13 +140,11 @@
   .skip { position: absolute; left: -999px; top: 8px; background: var(--ink); color: var(--bg); padding: 8px 14px; border-radius: 4px; z-index: 20; }
   .skip:focus { left: 8px; }
 
-  /* small mono labels, like the print on a recorder strip */
   .label {
     font: 500 12px/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
   }
   .label b { color: var(--accent); font-weight: 600; }
 
-  /* header */
   header.top {
     position: sticky; top: 0; z-index: 10;
     background: color-mix(in srgb, var(--bg) 88%, transparent);
@@ -183,7 +170,6 @@
   :root[data-theme="dark"] .icon-btn .moon { display: block; }
   @media (max-width: 720px) { nav.main a.hide-s { display: none; } nav.main { gap: 12px; } }
 
-  /* hero */
   .hero { padding: 72px 0 40px; }
   .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 48px; align-items: center; }
   h1 {
@@ -197,7 +183,7 @@
     background: var(--term-bg); color: var(--term-text); border: 1px solid var(--term-line); border-radius: 8px;
     padding: 6px 6px 6px 16px; font: 14px/1.4 var(--mono);
   }
-  .cmd code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; padding: 8px 0; scrollbar-width: none; }
+  .cmd code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; padding: 8px 0; scrollbar-width: none; background: none; border: 0; border-radius: 0; font-size: inherit; }
   .cmd code::-webkit-scrollbar { display: none; }
   .cmd code::before { content: "$ "; color: var(--term-green); }
   .copy {
@@ -211,7 +197,6 @@
   .hero-meta { margin-top: 16px; font-size: 14px; color: var(--muted); }
   .hero-meta a { color: var(--ink-2); }
 
-  /* the strip chart */
   .strip {
     background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden;
     box-shadow: 0 1px 0 var(--rule), 0 24px 48px -32px rgba(26, 20, 19, .35);
@@ -239,11 +224,9 @@
     @keyframes appear { from { opacity: 0; } }
   }
 
-  /* terminal syntax */
   .p { color: var(--term-green); } .k { color: #9fd0ff; } .s { color: var(--term-amber); }
   .n { color: #c5b6ff; } .c { color: var(--term-dim); } .e { color: var(--term-red); }
 
-  /* sections */
   section { padding: 72px 0; }
   .sec-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 32px; align-items: end; margin-bottom: 36px; }
   h2 { font: 300 clamp(30px, 4vw, 46px)/1.08 var(--sans); letter-spacing: -.03em; margin: 10px 0 0; text-wrap: balance; }
@@ -251,7 +234,6 @@
   .sec-head p { margin: 0; color: var(--ink-2); max-width: 38em; }
   h3 { font: 600 19px/1.3 var(--sans); letter-spacing: -.01em; margin: 0 0 6px; }
 
-  /* channels */
   .channels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
   .ch { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
   .ch-body { padding: 18px 20px 4px; }
@@ -272,9 +254,9 @@
   thead th { font: 500 11.5px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
   td:first-child { white-space: nowrap; }
   td.num { font: 500 14px var(--mono); color: var(--accent); }
+  .codes td:nth-child(2) { white-space: nowrap; }
   .note { font-size: 14px; color: var(--muted); margin: 14px 2px 0; }
 
-  /* contract */
   .contract { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; counter-reset: c; }
   .contract > div { border-top: 1px solid var(--ink); padding: 18px 0 34px; counter-increment: c; min-width: 0; }
   .contract > div::before { content: "0" counter(c); font: 500 12px var(--mono); letter-spacing: .12em; color: var(--accent); display: block; margin-bottom: 10px; }
@@ -284,7 +266,6 @@
     font-size: 12.5px; line-height: 1.65; padding: 14px 16px; overflow-x: auto;
   }
 
-  /* steps */
   .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; counter-reset: s; }
   .steps > li { counter-increment: s; display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 0 8px; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 20px 22px 20px 12px; }
   .steps > li::before { content: counter(s); font: 300 40px/1 var(--sans); color: var(--accent); text-align: center; font-variant-numeric: tabular-nums; }
@@ -295,7 +276,6 @@
   .two h3 { margin-bottom: 10px; }
   .two .cmd { margin-bottom: 10px; }
 
-  /* footer */
   footer { border-top: 1px solid var(--rule); background: var(--bg-2); padding: 40px 0 56px; font-size: 14.5px; color: var(--ink-2); }
   .foot-row { display: flex; flex-wrap: wrap; gap: 14px 28px; justify-content: space-between; align-items: baseline; }
   .foot-links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
@@ -316,7 +296,6 @@
     .steps > li { grid-template-columns: minmax(0, 1fr); padding: 18px 16px; }
     .steps > li::before { text-align: left; margin-bottom: 8px; font-size: 32px; }
     .chart text { font-size: 22px; }
-    /* tables become stacked records instead of scrolling sideways */
     table, tbody, tr, td, caption { display: block; }
     thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     caption { padding: 14px 16px 12px; border-bottom: 1px solid var(--rule); }
@@ -367,7 +346,7 @@
         <code>brew install withingscli/withings/withings</code>
         <button class="copy" type="button" data-copy="brew install withingscli/withings/withings" aria-label="Copy the Homebrew install command">Copy</button>
       </div>
-      <p class="hero-meta">Or grab a binary from <a href="https://github.com/withingscli/withings/releases">GitHub releases</a>, or <a href="#start">install with Go</a>. macOS, Linux and Windows.</p>
+      <p class="hero-meta">Homebrew on macOS and Linux. Or grab a binary from <a href="https://github.com/withingscli/withings/releases">GitHub releases</a> (macOS, Linux, Windows), or <a href="#start">install with Go</a>.</p>
     </div>
 
     <figure class="strip" style="margin:0">
@@ -384,16 +363,17 @@
         <polyline class="trace" pathLength="1" points="40.0,69.5 58.3,57.2 76.6,88.8 94.9,98.2 113.1,85.0 131.4,109.0 149.7,125.3 168.0,99.3 186.3,99.2 204.6,120.9 222.9,105.7 241.1,101.4 259.4,137.1 277.7,142.9 296.0,128.3 314.3,150.3 332.6,158.9 350.9,130.6 369.1,135.9 387.4,159.7 405.7,146.8 424.0,149.3 442.3,185.3 460.6,184.3 478.9,167.1 497.1,187.2 515.4,190.5 533.7,163.8 552.0,176.9 570.3,203.1 588.6,191.3 606.9,197.4 625.1,230.0 643.4,220.7 661.7,201.9 680.0,222.3"/>
         <circle class="last" cx="680" cy="222.3" r="6"/>
       </svg>
-      <!-- COPY-TODO: example command, flags and JSON shape -->
-      <pre aria-label="Example command and output"><span class="p">$</span> withings measures --type weight --pretty
+      <pre aria-label="Example command and output"><span class="p">$</span> withings weight --latest --pretty
 {
-  <span class="k">"measuregrps"</span>: [
-    { <span class="k">"grpid"</span>: <span class="n">5120483311</span>, <span class="k">"date"</span>: <span class="n">1796022720</span>, <span class="k">"category"</span>: <span class="n">1</span>,
-      <span class="k">"measures"</span>: [{ <span class="k">"type"</span>: <span class="n">1</span>, <span class="k">"value"</span>: <span class="n">72320</span>, <span class="k">"unit"</span>: <span class="n">-3</span> }] }
+  <span class="k">"measures"</span>: [
+    { <span class="k">"time"</span>: <span class="s">"2026-11-30T13:00:00+01:00"</span>,
+      <span class="k">"key"</span>: <span class="s">"weight"</span>, <span class="k">"value"</span>: <span class="n">72.3</span>, <span class="k">"unit"</span>: <span class="s">"kg"</span>,
+      <span class="k">"model"</span>: <span class="s">"Body+"</span>,
+      <span class="k">"raw"</span>: { <span class="k">"value"</span>: <span class="n">72300</span>, <span class="k">"exponent"</span>: <span class="n">-3</span> } }
   ],
-  <span class="k">"more"</span>: <span class="n">0</span>, <span class="k">"offset"</span>: <span class="n">0</span>
+  <span class="k">"count"</span>: <span class="n">1</span>, <span class="k">"more"</span>: <span class="n">false</span>
 }</pre>
-      <figcaption>Example data. Withings sends value &times; 10^unit, so 72320 &times; 10^-3 = 72.32 kg.</figcaption>
+      <figcaption>Example data, response abridged. Withings sends value &times; 10^unit; the CLI does that arithmetic (72300 &times; 10^-3 = 72.3 kg) and keeps the original in <b>raw</b>.</figcaption>
     </figure>
   </div>
 </div>
@@ -403,9 +383,9 @@
     <div class="sec-head">
       <div>
         <div class="label"><b>Data</b> &middot; four channels, one record</div>
-        <h2>The whole Withings public API, <strong>as commands</strong>.</h2>
+        <h2>The whole Withings API, <strong>as commands</strong>.</h2>
       </div>
-      <p>Each Withings data service is a subcommand with the same flags for date ranges and paging. The names below are illustrative: an agent never has to remember them, because <code>withings schema</code> lists every command, flag and exit code that the installed binary really has.</p>
+      <p>Seven decoded commands cover everyday data: <code>weight</code>, <code>body</code>, <code>bp</code>, <code>measures</code>, <code>devices</code>, <code>goals</code> and <code>whoami</code>. Every Withings service action is also a raw command, <code>withings &lt;service&gt; &lt;action&gt;</code>. An agent never has to remember any of them, because <code>withings schema</code> lists every command, flag and exit code that the installed binary really has.</p>
     </div>
 
     <div class="channels">
@@ -413,68 +393,71 @@
         <div class="ch-body">
           <div class="label"><b>CH I</b> &middot; scale</div>
           <h3>Weight and body composition</h3>
-          <p>Weight, fat mass, fat ratio, fat-free mass, muscle mass, bone mass and hydration, grouped the way the scale took them.</p>
+          <p>Weight, fat ratio, fat mass, fat-free mass, muscle mass, bone mass and hydration, decoded to one record per value with the unit already applied.</p>
         </div>
         <svg viewBox="0 0 400 96" preserveAspectRatio="none" aria-hidden="true"><path class="g" d="M0 48H400"/><polyline class="t" points="0,22 36,26 72,20 108,34 144,30 180,44 216,40 252,56 288,52 324,66 360,62 400,74"/></svg>
-        <pre><span class="p">$</span> withings measures --type weight,fat_mass</pre>
+        <pre><span class="p">$</span> withings weight --latest
+<span class="p">$</span> withings body --start 2026-11-01</pre>
       </article>
 
       <article class="ch">
         <div class="ch-body">
           <div class="label"><b>CH II</b> &middot; cuff, watch, thermometer</div>
           <h3>Blood pressure and vitals</h3>
-          <p>Systolic and diastolic pressure, heart rate, SpO2 and temperature, plus ECG recordings and their signals from the heart service.</p>
+          <p>Systolic and diastolic pressure with pulse from <code>bp</code>, SpO2 and temperature through <code>measures --types</code>, plus ECG recordings and their signals from the heart service.</p>
         </div>
         <svg viewBox="0 0 400 96" preserveAspectRatio="none" aria-hidden="true"><path class="g" d="M0 48H400"/><path class="t" d="M0 56h40l8-5 8 5h14l5 8 9-52 9 62 6-18h18l10-9 10 9h44l8-5 8 5h14l5 8 9-52 9 62 6-18h18l10-9 10 9h44l8-5 8 5h14l5 8 9-52 9 62 6-18h13"/></svg>
-        <pre><span class="p">$</span> withings measures --type systolic,diastolic
-<span class="p">$</span> withings heart</pre>
+        <pre><span class="p">$</span> withings bp --latest
+<span class="p">$</span> withings heart list</pre>
       </article>
 
       <article class="ch">
         <div class="ch-body">
           <div class="label"><b>CH III</b> &middot; sleep mat, watch</div>
           <h3>Sleep</h3>
-          <p>Night-by-night summaries (duration, stages, heart rate, breathing) and the high-resolution series captured during each night.</p>
+          <p>One summary per night (durations, stages, heart rate, breathing) and the high-frequency series with sleep stages, 24 hours per call.</p>
         </div>
         <svg viewBox="0 0 400 96" preserveAspectRatio="none" aria-hidden="true"><path class="g" d="M0 48H400"/><path class="b" d="M0 14H400V82H0z" opacity="0"/><path class="t" d="M0 18h22v24h30v36h46V42h34V24h28v18h40v36h38V42h30V24h44v18h36v36h30V42h22V18"/></svg>
-        <pre><span class="p">$</span> withings sleep-summary --start 2026-11-01
-<span class="p">$</span> withings sleep --start 2026-11-29</pre>
+        <pre><span class="p">$</span> withings sleep getsummary
+<span class="p">$</span> withings sleep get --startdate 2026-11-29</pre>
       </article>
 
       <article class="ch">
         <div class="ch-body">
           <div class="label"><b>CH IV</b> &middot; watch, tracker</div>
           <h3>Activity and workouts</h3>
-          <p>Daily totals for steps, distance and calories, intraday samples through the day, and every logged workout.</p>
+          <p>Daily totals for steps, distance and calories, high-frequency samples within a day, and workout summaries.</p>
         </div>
         <svg viewBox="0 0 400 96" preserveAspectRatio="none" aria-hidden="true"><path class="g" d="M0 82H400"/><g class="f"><rect x="14" y="50" width="20" height="32"/><rect x="48" y="38" width="20" height="44"/><rect x="82" y="58" width="20" height="24"/><rect x="116" y="26" width="20" height="56"/><rect x="150" y="44" width="20" height="38"/><rect x="184" y="16" width="20" height="66"/><rect x="218" y="62" width="20" height="20"/><rect x="252" y="40" width="20" height="42"/><rect x="286" y="30" width="20" height="52"/><rect x="320" y="52" width="20" height="30"/><rect x="354" y="22" width="20" height="60"/></g><path class="t2" d="M0 34H400" stroke-dasharray="5 5"/></svg>
-        <pre><span class="p">$</span> withings activity --start 2026-11-01
-<span class="p">$</span> withings workouts --all</pre>
+        <pre><span class="p">$</span> withings measure getactivity --startdateymd 2026-11-01
+<span class="p">$</span> withings measure getworkouts --all</pre>
       </article>
     </div>
 
     <div style="height:28px"></div>
     <div class="table-wrap">
-      <!-- COPY-TODO: every command name in this table is provisional -->
       <table>
-        <caption class="label">Coverage &middot; command names are provisional until checked against <b>withings schema</b></caption>
+        <caption class="label">Coverage &middot; the everyday commands, as reported by <b>withings schema</b></caption>
         <thead><tr><th scope="col">Command</th><th scope="col">Withings service</th><th scope="col">What comes back</th></tr></thead>
         <tbody>
-          <tr><td><code>withings measures</code></td><td>Measure &middot; Getmeas</td><td>Weight, fat mass, fat ratio, muscle and bone mass, blood pressure, heart rate, SpO2, temperature</td></tr>
-          <tr><td><code>withings activity</code></td><td>Measure v2 &middot; Getactivity</td><td>Daily steps, distance, elevation, calories, heart rate zones</td></tr>
-          <tr><td><code>withings intraday</code></td><td>Measure v2 &middot; Getintradayactivity</td><td>High-frequency activity samples within a day</td></tr>
-          <tr><td><code>withings workouts</code></td><td>Measure v2 &middot; Getworkouts</td><td>Logged workouts with category, duration and effort data</td></tr>
-          <tr><td><code>withings sleep</code></td><td>Sleep v2 &middot; Get</td><td>Sleep stages and high-resolution series for a night</td></tr>
-          <tr><td><code>withings sleep-summary</code></td><td>Sleep v2 &middot; Getsummary</td><td>One summary per night</td></tr>
-          <tr><td><code>withings heart</code></td><td>Heart v2 &middot; List, Get</td><td>ECG recordings, and the full signal for one recording</td></tr>
-          <tr><td><code>withings devices</code></td><td>User v2 &middot; Getdevice</td><td>Linked devices with model and battery state</td></tr>
-          <tr><td><code>withings goals</code></td><td>User v2 &middot; Getgoals</td><td>Step, sleep and weight goals</td></tr>
-          <tr><td><code>withings notify</code></td><td>Notify &middot; Subscribe, List, Get, Revoke</td><td>Webhook subscriptions for new data</td></tr>
-          <tr><td><code>withings auth</code> &middot; <code>doctor</code> &middot; <code>schema</code> &middot; <code>mcp serve</code></td><td>Local</td><td>Login, diagnostics, the JSON manifest, the MCP server</td></tr>
+          <tr><td><code>withings weight</code> &middot; <code>body</code> &middot; <code>bp</code> &middot; <code>measures</code></td><td>Measure &middot; Getmeas, decoded</td><td>One record per value with the unit applied: weight, body composition, blood pressure, pulse, SpO2, temperature and the other measure types</td></tr>
+          <tr><td><code>withings measure getmeas</code></td><td>Measure &middot; Getmeas</td><td>The same measures as raw value and unit groups</td></tr>
+          <tr><td><code>withings measure getactivity</code></td><td>Measure v2 &middot; Getactivity</td><td>Daily steps, distance, elevation, calories, heart rate zones</td></tr>
+          <tr><td><code>withings measure getintradayactivity</code></td><td>Measure v2 &middot; Getintradayactivity</td><td>High-frequency activity data, at most 24 hours per call</td></tr>
+          <tr><td><code>withings measure getworkouts</code></td><td>Measure v2 &middot; Getworkouts</td><td>Workout summaries</td></tr>
+          <tr><td><code>withings sleep get</code></td><td>Sleep v2 &middot; Get</td><td>High-frequency sleep data with sleep stages, at most 24 hours per call</td></tr>
+          <tr><td><code>withings sleep getsummary</code></td><td>Sleep v2 &middot; Getsummary</td><td>One summary per night</td></tr>
+          <tr><td><code>withings heart list</code> &middot; <code>heart get</code></td><td>Heart v2 &middot; List, Get</td><td>ECG recordings with AFib classification, and the signal of one recording</td></tr>
+          <tr><td><code>withings stetho list</code> &middot; <code>stetho get</code></td><td>Stetho v2 &middot; List, Get</td><td>Stethoscope recordings, and the audio signal of one recording</td></tr>
+          <tr><td><code>withings devices</code></td><td>User v2 &middot; Getdevice, decoded</td><td>Devices with model, type, battery and last sync</td></tr>
+          <tr><td><code>withings goals</code></td><td>User v2 &middot; Getgoals, decoded</td><td>Daily steps, sleep duration and target weight</td></tr>
+          <tr><td><code>withings notify subscribe</code> &middot; <code>list</code> &middot; <code>get</code> &middot; <code>update</code> &middot; <code>revoke</code></td><td>Notify</td><td>Notification (webhook) subscriptions for new data</td></tr>
+          <tr><td><code>withings whoami</code> &middot; <code>auth</code> &middot; <code>doctor</code> &middot; <code>schema</code> &middot; <code>mcp serve</code></td><td>Local</td><td>Who is logged in, login, diagnostics, the JSON manifest, the MCP server</td></tr>
         </tbody>
       </table>
     </div>
-    <p class="note">Service names are the ones in the <a href="https://developer.withings.com/api-reference">Withings API reference</a>. Fetching data only reads it. The one place the tool changes anything on the Withings side is managing your own webhook subscriptions.</p>
+    <p class="note">Service names are the ones in the <a href="https://developer.withings.com/api-reference">Withings API reference</a>. In all there are 63 raw commands across 16 services: 22 work with any self-serve developer app, and 41 are partner-only, for companies with a Withings contract (anyone else gets a <code>forbidden</code> error, exit code 8). Reading data changes nothing. The commands that do change something at Withings are marked <code>mutating</code> in the schema; for an ordinary app those are <code>notify subscribe</code>, <code>notify update</code>, <code>notify revoke</code>, <code>oauth2 revoke</code> and <code>oauth2 requesttoken</code>.</p>
+    <p class="note">Status: v0.1.0 is verified against Withings' published OpenAPI document and a strict local fake server. It has not yet been verified against a live Withings account, and the partner-only commands have not been run against a partner account.</p>
   </div>
 </section>
 
@@ -485,63 +468,93 @@
         <div class="label"><b>Contract</b> &middot; what an agent can rely on</div>
         <h2>Built for a caller that <strong>cannot squint</strong> at a terminal.</h2>
       </div>
-      <p>A language model is the primary user, so the interface is a contract instead of a display. Six promises hold for every command.</p>
+      <p>A language model is the primary user, so the interface is a contract instead of a display. Eight things hold across the tool.</p>
     </div>
 
     <div class="contract">
       <div>
         <h3>stdout is JSON, always</h3>
-        <p>One JSON document, an NDJSON stream, or an error envelope. Never a table, never a spinner, never a half-line. Pass <code>--pretty</code> when a person is reading.</p>
+        <p>One JSON document, an NDJSON stream ending in a summary line, or an error envelope. Never a table, never a spinner, never a half-line. Pass <code>--pretty</code> when a person is reading.</p>
       </div>
       <div>
         <h3>One manifest instead of <code>--help</code></h3>
-        <p><code>withings schema</code> prints every command, flag, argument, output shape and exit code as JSON, generated from the command tree of the binary that is running.</p>
-        <pre class="term"><span class="p">$</span> withings schema            <span class="c"># everything</span>
-<span class="p">$</span> withings schema measures   <span class="c"># one command</span></pre>
+        <p><code>withings schema</code> prints every command, flag, enum, OAuth scope, output shape and exit code as JSON, reflected off the command tree of the binary that is running.</p>
+        <pre class="term"><span class="p">$</span> withings schema --summary   <span class="c"># compact index</span>
+<span class="p">$</span> withings schema weight      <span class="c"># one command in full</span>
+<span class="p">$</span> withings schema             <span class="c"># everything</span></pre>
       </div>
       <div>
         <h3>A typed error envelope</h3>
-        <p>Every failure has the same shape, and <code>kind</code> always agrees with the process exit code. Branch on either, and read <code>hint</code> for the next step.</p>
-        <!-- COPY-TODO: reason and hint strings are examples -->
-        <pre class="term">{<span class="k">"error"</span>:{<span class="k">"kind"</span>:<span class="s">"auth"</span>,<span class="k">"code"</span>:<span class="n">2</span>,
-  <span class="k">"reason"</span>:<span class="s">"token_rejected"</span>,
-  <span class="k">"message"</span>:<span class="s">"..."</span>,
-  <span class="k">"hint"</span>:<span class="s">"run 'withings auth login'"</span>}}</pre>
+        <p>Every failure has the same shape, and <code>kind</code> always agrees with the process exit code. Branch on either, and read <code>hint</code> for the next step. When Withings itself refused the call, <code>status</code> carries its status number. This one is real output, wrapped to fit.</p>
+        <pre class="term" style="white-space:pre-wrap;overflow-wrap:anywhere"><span class="p">$</span> withings weight   <span class="c"># before logging in; exit code 2</span>
+{<span class="k">"error"</span>:{<span class="k">"kind"</span>:<span class="s">"auth"</span>,<span class="k">"code"</span>:<span class="n">2</span>,
+  <span class="k">"reason"</span>:<span class="s">"no_credentials"</span>,
+  <span class="k">"message"</span>:<span class="s">"no Withings credentials are configured"</span>,
+  <span class="k">"hint"</span>:<span class="s">"run 'withings auth login', or set WITHINGS_TOKEN to an access token"</span>}}</pre>
       </div>
       <div>
         <h3>Streams that say when they are done</h3>
-        <p><code>--all</code> follows pagination and streams one record per line, then exactly one summary line. If paging fails midway, the summary still arrives with <code>"ok":false</code> and the error inside.</p>
-        <!-- COPY-TODO: summary line fields are examples -->
-        <pre class="term"><span class="p">$</span> withings measures --type weight --all
-{<span class="k">"grpid"</span>:<span class="n">5120483311</span>,<span class="k">"date"</span>:<span class="n">1796022720</span>,<span class="k">"measures"</span>:[...]}
-{<span class="k">"grpid"</span>:<span class="n">5119377026</span>,<span class="k">"date"</span>:<span class="n">1795935900</span>,<span class="k">"measures"</span>:[...]}
-<span class="c">...</span>
-{<span class="k">"type"</span>:<span class="s">"summary"</span>,<span class="k">"endpoint"</span>:<span class="s">"measures"</span>,<span class="k">"count"</span>:<span class="n">84</span>,<span class="k">"ok"</span>:<span class="n">true</span>}</pre>
+        <p><code>--all</code> follows pagination and streams one record per line, then exactly one summary line. If a later page fails, the summary still arrives with <code>"ok":false</code> and the error inside. Example data, records shortened.</p>
+        <pre class="term"><span class="p">$</span> withings bp --all
+{<span class="k">"key"</span>:<span class="s">"systolic_bp"</span>,<span class="k">"value"</span>:<span class="n">118</span>,<span class="k">"unit"</span>:<span class="s">"mmHg"</span>,<span class="c">...</span>}
+{<span class="k">"key"</span>:<span class="s">"diastolic_bp"</span>,<span class="k">"value"</span>:<span class="n">76</span>,<span class="k">"unit"</span>:<span class="s">"mmHg"</span>,<span class="c">...</span>}
+{<span class="k">"key"</span>:<span class="s">"heart_pulse"</span>,<span class="k">"value"</span>:<span class="n">61</span>,<span class="k">"unit"</span>:<span class="s">"bpm"</span>,<span class="c">...</span>}
+{<span class="k">"command"</span>:<span class="s">"bp"</span>,<span class="k">"count"</span>:<span class="n">3</span>,<span class="k">"ok"</span>:<span class="n">true</span>,<span class="k">"requests"</span>:<span class="n">2</span>,<span class="k">"type"</span>:<span class="s">"summary"</span>}</pre>
       </div>
       <div>
         <h3>Secrets stay out of the context window</h3>
-        <p>OAuth tokens and your client secret live in the operating system keyring (macOS Keychain, Windows Credential Manager, Secret Service on Linux) and are refreshed for you. The model never sees them.</p>
+        <p>OAuth tokens and your client secret live in the operating system keyring (macOS Keychain, Windows Credential Manager, Secret Service on Linux), or in an encrypted file where no keyring is reachable. The 3-hour access token is refreshed for you, and the managed commands never print a token. For a script, <code>WITHINGS_TOKEN</code> supplies an access token directly.</p>
       </div>
       <div>
         <h3>stderr is sanitized</h3>
-        <p>Progress and hints for people go to stderr, stripped of ANSI escapes and invisible control characters. An agent never needs to parse it to know whether a call worked.</p>
+        <p>Progress and a readable copy of any error go to stderr, stripped of ANSI escapes, bidi and zero-width characters. An agent never needs to parse it to know whether a call worked.</p>
+      </div>
+      <div>
+        <h3>A dry run for every raw command</h3>
+        <p><code>--dry-run</code> validates the flags, prints the exact request with secrets redacted and sends nothing. It needs no credentials. Real output:</p>
+        <pre class="term"><span class="p">$</span> withings notify subscribe --appli 1 \
+    --callbackurl https://example.com/hook --dry-run --pretty
+{
+  <span class="k">"dry_run"</span>: <span class="n">true</span>,
+  <span class="k">"sent"</span>: <span class="n">false</span>,
+  <span class="k">"endpoint"</span>: <span class="s">"notify subscribe"</span>,
+  <span class="k">"mutating"</span>: <span class="n">true</span>,
+  <span class="k">"auth"</span>: <span class="s">"bearer"</span>,
+  <span class="k">"method"</span>: <span class="s">"POST"</span>,
+  <span class="k">"url"</span>: <span class="s">"https://wbsapi.withings.net/notify"</span>,
+  <span class="k">"headers"</span>: {
+    <span class="k">"Authorization"</span>: <span class="s">"Bearer &lt;redacted&gt;"</span>,
+    <span class="k">"Content-Type"</span>: <span class="s">"application/x-www-form-urlencoded"</span>,
+    <span class="k">"User-Agent"</span>: <span class="s">"withings-cli/0.1.0"</span>
+  },
+  <span class="k">"params"</span>: {
+    <span class="k">"action"</span>: <span class="s">"subscribe"</span>,
+    <span class="k">"appli"</span>: <span class="s">"1"</span>,
+    <span class="k">"callbackurl"</span>: <span class="s">"https://example.com/hook"</span>
+  }
+}</pre>
+      </div>
+      <div>
+        <h3>The awkward parts of the API, handled once</h3>
+        <p>Withings answers every call with HTTP 200 and a status number in the body, encodes measures as value &times; 10^unit, wants epoch seconds on some endpoints and <code>YYYY-MM-DD</code> on others, and returns almost nothing for activity and sleep unless you name the fields.</p>
+        <p>The CLI maps the status to the error envelope, decodes the measures, accepts <code>YYYY-MM-DD</code>, RFC 3339 or unix seconds on any date flag, and asks for every documented field by default. The endpoints limited to 24 hours per call refuse a longer window instead of silently dropping data; <code>--all</code> walks it in 24-hour chunks.</p>
       </div>
     </div>
 
     <div class="table-wrap">
-      <!-- COPY-TODO: exit code enum copied from the Oura CLI contract -->
       <table class="codes">
         <caption class="label">Exit codes &middot; stable, one per <b>error.kind</b></caption>
         <thead><tr><th scope="col">Code</th><th scope="col">Kind</th><th scope="col">What happened</th><th scope="col">What an agent should do</th></tr></thead>
         <tbody>
           <tr><td class="num">0</td><td><code>ok</code></td><td>Success</td><td>Continue</td></tr>
-          <tr><td class="num">1</td><td><code>internal</code></td><td>A bug or something unexpected</td><td>Report it as is, do not retry blindly</td></tr>
+          <tr><td class="num">1</td><td><code>internal</code></td><td>Internal error (a bug)</td><td>Report it as is, do not retry blindly</td></tr>
           <tr><td class="num">2</td><td><code>auth</code></td><td>Missing, invalid or expired credentials</td><td>Run <code>withings auth login</code>, do not loop</td></tr>
-          <tr><td class="num">3</td><td><code>usage</code></td><td>Bad flag, argument or date</td><td>Fix the call using <code>withings schema</code></td></tr>
-          <tr><td class="num">4</td><td><code>config</code></td><td>Config file or keyring problem</td><td>Run <code>withings doctor</code></td></tr>
-          <tr><td class="num">5</td><td><code>api</code></td><td>Withings rejected the request</td><td>Inspect <code>.error.reason</code></td></tr>
-          <tr><td class="num">6</td><td><code>network</code></td><td>Timeout, DNS or connection failure</td><td>Retry with backoff</td></tr>
-          <tr><td class="num">7</td><td><code>ratelimit</code></td><td>Too many requests</td><td>Wait, then retry</td></tr>
+          <tr><td class="num">3</td><td><code>usage</code></td><td>Bad flag, value or date, caught locally or reported by Withings</td><td>Fix the call using <code>withings schema</code></td></tr>
+          <tr><td class="num">4</td><td><code>config</code></td><td>Config directory or keyring problem</td><td>Run <code>withings doctor</code></td></tr>
+          <tr><td class="num">5</td><td><code>api</code></td><td>Withings failed or refused the request for another reason</td><td>Inspect <code>.error.reason</code> and <code>.error.status</code></td></tr>
+          <tr><td class="num">6</td><td><code>network</code></td><td>Network failure or timeout reaching Withings</td><td>Retry with backoff</td></tr>
+          <tr><td class="num">7</td><td><code>ratelimit</code></td><td>Rate limited (120 requests a minute per app on the free plan)</td><td>Wait 60 seconds, then retry with backoff</td></tr>
+          <tr><td class="num">8</td><td><code>forbidden</code></td><td>Not entitled: missing OAuth scope, API plan or partner contract</td><td>Do not retry. Re-authorize with the needed scopes, or tell the user</td></tr>
         </tbody>
       </table>
     </div>
@@ -555,9 +568,8 @@
         <div class="label"><b>MCP</b> &middot; the same binary, as tools</div>
         <h2>Already an <strong>MCP server</strong>.</h2>
       </div>
-      <p><code>withings mcp serve</code> speaks the Model Context Protocol over stdio. Each data command becomes a tool, driven by the same registry as the CLI and the schema manifest, so the three cannot drift apart. A failed tool call returns the same error envelope.</p>
+      <p><code>withings mcp serve</code> speaks the Model Context Protocol over stdio, using the credentials stored by <code>withings auth login</code>. The decoded commands and the API endpoints become tools, driven by the same registry as the CLI and the schema manifest, so the three cannot drift apart. A failed tool call returns the same error envelope.</p>
     </div>
-    <!-- COPY-TODO: MCP registration commands -->
     <div class="two">
       <div>
         <h3>Claude Code</h3>
@@ -583,6 +595,19 @@
 }</pre>
       </div>
     </div>
+    <div style="height:28px"></div>
+    <div class="table-wrap">
+      <table>
+        <caption class="label">Tool gating &middot; a session starts <b>read-only</b></caption>
+        <thead><tr><th scope="col">Started as</th><th scope="col">Tools exposed</th></tr></thead>
+        <tbody>
+          <tr><td><code>withings mcp serve</code></td><td>Public, read-only tools only: the decoded commands, the public read endpoints, login status and version</td></tr>
+          <tr><td><code>withings mcp serve --allow-write</code></td><td>Adds the mutating tools, such as notification subscriptions. Each one takes <code>dry_run</code></td></tr>
+          <tr><td><code>withings mcp serve --partner</code></td><td>Adds the partner-only endpoints, which need a Withings partner contract</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Tools that would return OAuth tokens are never exposed, whatever the flags. Tool arguments are the CLI flags in snake_case. There is no <code>--all</code> over MCP: each call returns one page, and you page with <code>offset</code>.</p>
   </div>
 </section>
 
@@ -600,7 +625,7 @@
       <li>
         <div>
           <h3>Install the binary</h3>
-          <p>Homebrew is the short path. Signed release archives for macOS, Linux and Windows are on <a href="https://github.com/withingscli/withings/releases">GitHub releases</a>, and Go users can build it directly.</p>
+          <p>Homebrew is the short path: a cask from the <code>withingscli/homebrew-withings</code> tap that installs the prebuilt binary on macOS (Apple Silicon and Intel) and on Linux (x86_64 and arm64). Release archives for macOS, Linux and Windows are on <a href="https://github.com/withingscli/withings/releases">GitHub releases</a> with a cosign-signed checksum file, and Go users can build it directly.</p>
           <div class="cmd">
             <code>brew install withingscli/withings/withings</code>
             <button class="copy" type="button" data-copy="brew install withingscli/withings/withings" aria-label="Copy the Homebrew install command">Copy</button>
@@ -614,35 +639,36 @@
       <li>
         <div>
           <h3>Create a Withings developer app</h3>
-          <p>Sign in at the <a href="https://developer.withings.com/">Withings developer portal</a> with your normal Withings account and register an application. Withings gives you a client ID and a client secret. It is free, and you do it once.</p>
+          <p>Sign in at the <a href="https://developer.withings.com/">Withings developer portal</a> with your normal Withings account and create an application of the Public API integration kind. As its Callback URL enter exactly <code>http://localhost:8989/callback</code>. Withings gives you a client ID and a client secret. It is free, and you do it once. A localhost callback keeps the app in Withings' restricted mode, limited to 10 users, which is fine for reading your own data.</p>
         </div>
       </li>
       <li>
         <div>
           <h3>Log in</h3>
-          <p>The login command asks for the client ID and secret, tells you the redirect address to register, opens the Withings consent page in your browser, and stores the resulting tokens in your keyring.</p>
+          <p>The login command asks for the client ID and secret, opens the Withings consent page in your browser, captures the redirect on a local listener, and stores the resulting tokens in your keyring.</p>
           <div class="cmd">
             <code>withings auth login</code>
             <button class="copy" type="button" data-copy="withings auth login" aria-label="Copy the login command">Copy</button>
           </div>
+          <p style="margin-top:12px">No browser on that machine? <code>withings auth login --print-url</code> prints the address to open, and <code>withings auth login --code '&lt;redirected URL&gt;'</code> finishes the login. The code is valid for 30 seconds. No devices yet? Withings has no public test environment, but <code>withings auth login --demo</code> signs in as its demo user, which has dummy data.</p>
         </div>
       </li>
       <li>
         <div>
           <h3>Check, then read</h3>
-          <p><code>withings doctor</code> runs a JSON checklist (config, keyring, token, network), each failing check with its own hint. Then ask for data, or hand the tool to your agent.</p>
-          <!-- COPY-TODO: doctor and first data command -->
+          <p><code>withings doctor</code> runs a JSON checklist (config, keyring, network, clock, token), each failing check with its own hint. Then ask for data, or hand the tool to your agent.</p>
           <div class="cmd">
-            <code>withings doctor</code>
-            <button class="copy" type="button" data-copy="withings doctor" aria-label="Copy the doctor command">Copy</button>
+            <code>withings doctor --pretty</code>
+            <button class="copy" type="button" data-copy="withings doctor --pretty" aria-label="Copy the doctor command">Copy</button>
           </div>
           <div class="cmd">
-            <code>withings measures --type weight --pretty</code>
-            <button class="copy" type="button" data-copy="withings measures --type weight --pretty" aria-label="Copy the measures command">Copy</button>
+            <code>withings weight --latest --pretty</code>
+            <button class="copy" type="button" data-copy="withings weight --latest --pretty" aria-label="Copy the weight command">Copy</button>
           </div>
         </div>
       </li>
     </ol>
+    <p class="note">Nothing here needs an account to try: <code>withings schema --summary</code>, <code>--dry-run</code> and <code>withings doctor</code> all work before you log in.</p>
     <p class="note">Agents: read <a href="/llms.txt">llms.txt</a> or <a href="/llms-full.txt">llms-full.txt</a>, or request this page with <code>Accept: text/markdown</code>.</p>
   </div>
 </section>
@@ -666,7 +692,6 @@
 </footer>
 
 <script>
-  // Copy buttons.
   document.querySelectorAll('.copy').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var text = btn.dataset.copy;
@@ -686,7 +711,6 @@
     });
   });
 
-  // Theme toggle: follows the system until the visitor picks one.
   document.getElementById('theme').addEventListener('click', function () {
     var root = document.documentElement;
     var dark = root.dataset.theme ? root.dataset.theme === 'dark'
@@ -695,7 +719,6 @@
     try { localStorage.setItem('theme', root.dataset.theme); } catch (e) {}
   });
 
-  // DataFast goals: outbound clicks to the GitHub repo and the author's site.
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a');
     if (!a || !a.href) return;

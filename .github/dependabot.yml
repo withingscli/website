@@ -1,4 +1,3 @@
-# Weekly updates for GitHub Actions (kept SHA-pinned) and npm dependencies.
 version: 2
 updates:
   - package-ecosystem: github-actions

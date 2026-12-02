@@ -1,20 +1,5 @@
 {
-  // Cloudflare Worker serving the withingscli.com static marketing site.
-  // Assets in ./public are served at the edge via the ASSETS binding;
-  // agent discoverability comes from static files (/llms.txt, /llms-full.txt,
-  // /robots.txt, /sitemap.xml, /.well-known/api-catalog), JSON-LD and
-  // <link rel="alternate"> in the page head, plus src/index.js: Accept:
-  // text/markdown content negotiation and RFC 8288 Link headers on the homepage.
-  //
-  // run_worker_first is required: without it, asset-matched requests (i.e.
-  // the entire site) would be served before the Worker runs, so there would
-  // be no markdown negotiation, no Link headers, and no crawler tracking.
   "name": "withingscli",
-  // account_id is deliberately NOT pinned yet. Add the owner's Cloudflare
-  // account id here (it is not a secret) so CI never has to guess, e.g.
-  //   "account_id": "<32 hex chars>",
-  // Until then the deploy workflow reads it from the CLOUDFLARE_ACCOUNT_ID
-  // repository variable.
   "main": "src/index.js",
   "compatibility_date": "2026-11-01",
   "assets": {
@@ -24,10 +9,6 @@
     "run_worker_first": true
   },
   "vars": {
-    // DataFast website id (looks like "dfid_..."). This is the ONE place to
-    // set it: the Worker uses it for AI-crawler tracking and injects the
-    // pageview script into the HTML. Leave "" and the site runs without
-    // analytics. Do not reuse another site's id.
     "DATAFAST_WEBSITE_ID": ""
   },
   "observability": {

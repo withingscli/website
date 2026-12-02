@@ -16,8 +16,10 @@ withingscli.com + www.
   404 elsewhere, (2) adds RFC 8288 `Link` headers to the homepage and the
   linkset content type to `/.well-known/api-catalog`, and (3) does DataFast
   tracking. `assets.run_worker_first: true` in `wrangler.jsonc` is required
-  or the Worker never runs. Because `llms-full.txt` *is* the homepage's
-  markdown, keeping it in sync with `index.html` matters even more.
+  or the Worker never runs. The reasoning that used to live in code comments
+  is in the README under "Worker details" and "Analytics (DataFast)".
+  Because `llms-full.txt` *is* the homepage's markdown, keeping it in sync
+  with `index.html` matters even more.
 - DataFast: the website id lives in ONE place, `vars.DATAFAST_WEBSITE_ID` in
   `wrangler.jsonc`. Empty means no analytics and the site still works. When
   set, the Worker enables `@datafast/ai-crawl` bot tracking (keep it ≥1.0.8;
@@ -29,8 +31,9 @@ withingscli.com + www.
   `CLOUDFLARE_ACCOUNT_ID` repository variable.
 - Deploy: CI only. `.github/workflows/deploy.yml` deploys on every push to
   `main` (or manual `workflow_dispatch`) with the `CLOUDFLARE_API_TOKEN` repo
-  secret, then smoke-tests the live site with retries. Don't deploy from a
-  laptop.
+  secret, then smoke-tests the live site with retries (the apex can serve a
+  stale edge-cached copy for a minute or two after a deploy). Don't deploy
+  from a laptop.
 - GitHub Actions are pinned to full commit SHAs with the version in a
   trailing comment; Dependabot bumps them weekly. Keep it that way.
 
@@ -42,6 +45,12 @@ withingscli.com + www.
 - Colours are CSS variables at the top of `index.html`; the dark set appears
   twice (system preference and the manual `data-theme="dark"` toggle), so
   change both. `404.html` carries a small copy of the same tokens.
+- The chart-paper background is 8px minor squares and 40px major squares.
+  The small mono labels imitate the print on a recorder strip. On narrow
+  screens tables become stacked records instead of scrolling sideways.
+- Theme: an inline script in `<head>` applies a saved choice before first
+  paint; the toggle follows the system preference until the visitor picks
+  one, then stores it in `localStorage`.
 - Charts are hand-written inline SVG with example data. Label example data
   as such; never present it as a real reading.
 - `og.png` is `og.svg` rendered at 1200x630 (headless Chrome
@@ -51,10 +60,15 @@ withingscli.com + www.
 
 - Product facts come from the withings repo (`withings schema`, README,
   CHANGELOG). Never describe flags or commands the CLI doesn't report.
-- `COPY-TODO.md` lists every command, flag and JSON example that was written
-  before the CLI was final. Reconcile it against `withings schema` and delete
-  entries as they are confirmed; the `<!-- COPY-TODO -->` comments in
-  `index.html` mark the same spots.
+- The copy was reconciled against withings v0.1.0 on 2026-12-01. Any JSON
+  shown on the page is either real output of the binary (`--dry-run`, the
+  no-credentials error envelope) and says so, or an abridged response shape
+  labelled as example data. Keep that distinction when editing.
+- Do not state exact MCP tool counts; describe the gating (read-only by
+  default, `--allow-write`, `--partner`, token-returning tools never exposed).
+- Status honesty: say what the release was verified against (the vendor
+  OpenAPI document and a fake server for v0.1.0) and do not claim live-account
+  verification until the withings repo does.
 - Keep `index.html`, `llms.txt`, and `llms-full.txt` telling the same story.
   Agents read the text files, humans read the page.
 - Keep the trademark disclaimer intact (footer + both llms files): unofficial,
@@ -68,9 +82,28 @@ withingscli.com + www.
 2. `softwareVersion` in the JSON-LD block (`index.html`)
 3. Version lines in `llms.txt` and `llms-full.txt`
 4. `<lastmod>` dates in `sitemap.xml`
-5. Commit and push to `main`; confirm the Deploy workflow is green
+5. Re-check against the new binary, in all three of `index.html`, `llms.txt`
+   and `llms-full.txt`: the command table and channel examples
+   (`withings schema --summary`), the 63 / 16 / 22 / 41 command counts, the
+   exit-code table (`exit_code_docs` in `withings schema`), the two real
+   outputs (the `withings weight` no-credentials envelope and the
+   `notify subscribe --dry-run` request, whose User-Agent carries the
+   version), the MCP gating table (`withings mcp serve --help`), the install
+   platforms (the tap README and `.goreleaser.yaml`), and the status note
+6. Commit and push to `main`; confirm the Deploy workflow is green
 
 ## Rules
+
+- **No comments in code.** Do not write comments in any hand-written file:
+  HTML, CSS, JavaScript, JSON/JSONC, YAML, shell. No `<!-- -->`, `//`,
+  `/* */` or `#` notes, no TODOs, no commented-out code. Use clear names, and
+  put anything that needs prose in this file or `README.md`. Writing docs is
+  allowed and expected. The only exception is the version tag after a pinned
+  GitHub Action SHA (`uses: owner/action@<sha> # v1.2.3`), which Dependabot
+  rewrites. `npm test` fails if any other comment exists; do not weaken it.
+- **Test-driven development.** Any behaviour added to `src/index.js` gets a
+  test in `test/` written first, seen failing, then made to pass. `npm test`
+  runs before every deploy.
 
 - **After every push to main: check the README and update it in the same
   sitting.** A push is not done until the README is verified current.
