@@ -2,7 +2,7 @@
 
 wcli, short for Withings CLI, is an agent-first command line tool and MCP server for the Withings Health Data API. The command is called `wcli` because it is quick to type; the project and its GitHub repository keep the name `withings`. A Withings scale, blood pressure monitor, sleep mat, or watch already keeps a record of your body over time. wcli hands that record to an AI agent (Claude, Codex, or any MCP client) as JSON it can parse, never prose it has to guess at.
 
-- Version: v0.3.0
+- Version: v0.3.1
 - License: Apache-2.0
 - Command: `wcli`
 - Platforms: macOS, Linux, Windows
@@ -11,7 +11,7 @@ wcli, short for Withings CLI, is an agent-first command line tool and MCP server
 
 Unofficial project. wcli is an independent, open-source CLI for the Withings Health Data API. It is not affiliated with, endorsed by, or sponsored by Withings. "Withings" is a trademark of its owner and is used here only to describe interoperability with the Withings API. This is not a medical device and does not give medical advice.
 
-Status: v0.3.0 is verified against Withings' published OpenAPI document and a strict local fake server. It has not yet been verified against a live Withings account, and the partner-only commands have not been run against a partner account.
+Status: v0.3.1 is verified against Withings' published OpenAPI document and a strict local fake server. On 2 December 2026 the login and every decoded read command were also run against one live Withings account with a BodyFit scale; that account has no watch, sleep, blood pressure, ECG or stethoscope data, so those reads returned empty lists. The partner-only commands have not been run against a partner account.
 
 Note for agents: run `wcli schema --summary` on the installed binary and treat the schema as the source of truth for command and flag names.
 
@@ -203,7 +203,7 @@ $ wcli notify subscribe --appli 1 --callbackurl https://example.com/hook --dry-r
   "headers": {
     "Authorization": "Bearer <redacted>",
     "Content-Type": "application/x-www-form-urlencoded",
-    "User-Agent": "withings-cli/0.3.0"
+    "User-Agent": "withings-cli/0.3.1"
   },
   "params": {
     "action": "subscribe",
@@ -251,6 +251,41 @@ Tool gating. A session starts read-only:
 - `wcli mcp serve --partner`: adds the partner-only endpoints, which need a Withings partner contract.
 
 Tools that would return OAuth tokens are never exposed, whatever the flags. Tool arguments are the CLI flags in snake_case. There is no `--all` over MCP: each call returns one page, and you page with `offset`.
+
+## Compared with 23 public Withings MCP servers
+
+We read the source of 23 public Withings MCP servers and scored each against two lists: the 16 readings Withings documents for the BodyFit scale, and the 12 personal health reads of the API. Two decoded all 16 readings, one covered all 12 reads, and none did both. wcli was built to do both.
+
+| Project | BodyFit readings decoded and named | Personal health reads | Runs as | Licence |
+|---|---|---|---|---|
+| wcli | 16 of 16 | 12 of 12 | Go binary: CLI and MCP server, local | Apache-2.0 |
+| [stefanocaronia/withings-mcp](https://github.com/stefanocaronia/withings-mcp) | 16 of 16 | 4 of 12 | Python, local | MIT |
+| [thomascoverstone/withings-mcp](https://github.com/thomascoverstone/withings-mcp) | 16 of 16 | 3 of 12 | Python local, or Cloudflare Worker | MIT |
+| [akutishevsky/withings-mcp](https://github.com/akutishevsky/withings-mcp) | 13 of 16 | 12 of 12 | Hosted, or self-host | MIT |
+| [mrstevefay/withings-mcp](https://github.com/mrstevefay/withings-mcp) | 13 of 16 | 9 of 12 | Python, local | No licence |
+| [jamesdelevoryas/withings-mcp](https://github.com/jamesdelevoryas/withings-mcp) | 13 of 16 | 6 of 12 | TypeScript, self-host | No licence |
+| [emilniclashofseth/personal-health-data-mcp](https://github.com/emilniclashofseth/personal-health-data-mcp) | 13 of 16 | 4 of 12 | JavaScript, local | MIT, archived |
+| [davidmosiah/withings-mcp](https://github.com/davidmosiah/withings-mcp) | 11 of 16 | 6 of 12 | npm, local | MIT |
+| [owenobyrne/mcp-withings](https://github.com/owenobyrne/mcp-withings) | 10 of 16 | 1 of 12 | AWS Lambda | No licence |
+| [partymola/withings-mcp](https://github.com/partymola/withings-mcp) | 9 of 16 | 6 of 12 | PyPI, local SQLite cache | GPL-3.0 |
+| [jomargon/wellspring-mcp](https://github.com/jomargon/wellspring-mcp) | 9 of 16 | 6 of 12 | Cloudflare Worker | Apache-2.0 |
+| [YpsilonTM/withings-mcp](https://github.com/YpsilonTM/withings-mcp) | 8 of 16 | 10 of 12 | Python, local | MIT |
+| [madebydia/withings-mcp](https://github.com/madebydia/withings-mcp) | 8 of 16 | 1 of 12 | Python, Docker | MIT |
+| [bigshanu/withings-mcp](https://github.com/bigshanu/withings-mcp) | 7 of 16 | 7 of 12 | Python | No licence |
+| [IcaroBichir/mcp_withings](https://github.com/IcaroBichir/mcp_withings) | 6 of 16 | 4 of 12 | Python, local | MIT (declared) |
+| [brianokelly1/withings-mcp](https://github.com/brianokelly1/withings-mcp) | 6 of 16 | 1 of 12 | Python, local | No licence |
+| [gchallen/withings-mcp](https://github.com/gchallen/withings-mcp) | 6 of 16 | 1 of 12 | TypeScript, local | ISC (declared) |
+| [jlricon/withings-mcp](https://github.com/jlricon/withings-mcp) | 5 of 16 | 1 of 12 | Vercel | No licence |
+| [jlxq0/withings-mcp](https://github.com/jlxq0/withings-mcp) | 3 of 16 | 1 of 12 | Rust, self-host | MIT |
+| [borgels/mcp-server-withings](https://github.com/borgels/mcp-server-withings) | 0 of 16 | 10 of 12 | TypeScript | FSL-1.1, source available |
+| [Npab19/withings-mcp](https://github.com/Npab19/withings-mcp) | 0 of 16 | 10 of 12 | Python, Docker | MIT |
+| [mattia-bugossi/withings-mcp-server](https://github.com/mattia-bugossi/withings-mcp-server) | 0 of 16 | 7 of 12 | AWS Lambda | MIT (declared) |
+| [Schimmilab/withings-mcp-server](https://github.com/Schimmilab/withings-mcp-server) | 0 of 16 | 7 of 12 | Python, Docker | MIT |
+| [insalata-fresca/withings-mcp](https://github.com/insalata-fresca/withings-mcp) | 0 of 16 | 1 of 12 | C#, container | MIT |
+
+Scored on 1 December 2026 by reading each project's source at its latest commit; none was run against a Withings account, and a project may have changed since, so check its repository. A reading counts when the server returns it decoded and named, with each limb of a segment reading named; readings returned raw, unnamed or under a wrong name do not count. The 16 readings are the ones Withings' device table lists for BodyFit, and the 12 reads are body measures, daily activity, intraday activity, workouts, sleep summary, sleep detail, ECG list, ECG signal, stethoscope list, stethoscope signal, devices and goals.
+
+wcli's row is our own scoring of our own tool, by the same rules, and wcli was written after the audit with that list in hand. On 2 December 2026 it was run against one live account with a BodyFit: 13 of the 16 readings arrived, decoded and named. Heart rate, vascular age and pulse wave velocity were not returned for that scale; Withings marks pulse wave velocity as EU only.
 
 ## Authentication
 
