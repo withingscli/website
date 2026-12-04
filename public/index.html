@@ -30,7 +30,7 @@
   "alternateName": "Withings CLI",
   "applicationCategory": "DeveloperApplication",
   "operatingSystem": "macOS, Linux, Windows",
-  "softwareVersion": "0.3.1",
+  "softwareVersion": "0.3.2",
   "url": "https://withingscli.com",
   "downloadUrl": "https://github.com/withingscli/withings/releases",
   "codeRepository": "https://github.com/withingscli/withings",
@@ -341,7 +341,7 @@
 <div class="hero">
   <div class="wrap hero-grid">
     <div>
-      <div class="label"><b>v0.3.1</b> &middot; Apache-2.0 &middot; CLI + MCP server</div>
+      <div class="label"><b>v0.3.2</b> &middot; Apache-2.0 &middot; CLI + MCP server</div>
       <h1>Every reading, <strong>on the record</strong> for your agent.</h1>
       <p class="lede"><code>wcli</code>, short for Withings CLI, is an agent-first command line tool and MCP server for the Withings Health Data API. Your scale, blood pressure cuff, sleep mat and watch already keep a record of your body over time. This hands that record to an AI agent as JSON it can parse, never prose it has to guess at.</p>
       <div class="cmd">
@@ -460,7 +460,7 @@
     </div>
     <p class="note">A decoded record keeps every number Withings sent and adds the name beside it. <code>--units imperial</code> on the decoded measure commands converts kg to lb, m to in and &deg;C to &deg;F and keeps the metric value in <code>metric</code>. A page holding an ambiguous weigh-in carries a <code>warnings</code> entry naming the command that confirms or rejects it. A test in the CLI repository fails unless every reading in Withings' per-device table (27 devices) is reachable through a decoded command and comes back named.</p>
     <p class="note">Raw commands are named after the services in the <a href="https://developer.withings.com/api-reference">Withings API reference</a>. In all there are 63 raw commands across 16 services: 22 work with any self-serve developer app, and 41 are partner-only, for companies with a Withings contract (anyone else gets a <code>forbidden</code> error, exit code 8). Reading data changes nothing. The commands that do change something at Withings are marked <code>mutating</code> in the schema; for an ordinary app those are <code>notify subscribe</code>, <code>notify update</code>, <code>notify revoke</code>, <code>oauth2 revoke</code> and <code>oauth2 requesttoken</code>.</p>
-    <p class="note">Status: v0.3.1 is verified against Withings' published OpenAPI document and a strict local fake server. On 2 December 2026 the login and every decoded read command were also run against one live Withings account with a BodyFit scale; that account has no watch, sleep, blood pressure, ECG or stethoscope data, so those reads returned empty lists. The partner-only commands have not been run against a partner account.</p>
+    <p class="note">Status: v0.3.2 is verified against Withings' published OpenAPI document and a strict local fake server. On 2 December 2026 the login and every decoded read command of v0.3.1 were also run against one live Withings account with a BodyFit scale; that account has no watch, sleep, blood pressure, ECG or stethoscope data, so those reads returned empty lists. The partner-only commands have not been run against a partner account.</p>
   </div>
 </section>
 
@@ -528,7 +528,7 @@
   <span class="k">"headers"</span>: {
     <span class="k">"Authorization"</span>: <span class="s">"Bearer &lt;redacted&gt;"</span>,
     <span class="k">"Content-Type"</span>: <span class="s">"application/x-www-form-urlencoded"</span>,
-    <span class="k">"User-Agent"</span>: <span class="s">"withings-cli/0.3.1"</span>
+    <span class="k">"User-Agent"</span>: <span class="s">"withings-cli/0.3.2"</span>
   },
   <span class="k">"params"</span>: {
     <span class="k">"action"</span>: <span class="s">"subscribe"</span>,
@@ -587,6 +587,8 @@
         </div>
       </div>
       <div>
+        <h3>MCP Registry</h3>
+        <p>Listed in the official <a href="https://registry.modelcontextprotocol.io/v0/servers?search=io.github.withingscli">MCP Registry</a> as <code>io.github.withingscli/wcli</code>. Each release also carries an MCP bundle (<code>.mcpb</code>) for clients that install bundles; it runs the read-only server. Install <code>wcli</code> and log in from a terminal first.</p>
         <h3>Any other MCP client</h3>
         <pre class="term">{
   <span class="k">"mcpServers"</span>: {
