@@ -9,7 +9,7 @@
     "run_worker_first": true
   },
   "vars": {
-    "DATAFAST_WEBSITE_ID": ""
+    "DATAFAST_WEBSITE_ID": "dfid_ZWMIhgWvKkWXUog88egCq"
   },
   "observability": {
     "enabled": true

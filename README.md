@@ -18,7 +18,7 @@ front of the assets (`run_worker_first`) and adds three things:
   `api-catalog` → `/.well-known/api-catalog`, `service-doc` → the wcli
   README, `describedby` → `/llms.txt` and `/llms-full.txt`, `alternate` → the
   markdown version, `sitemap` → `/sitemap.xml`.
-- **DataFast analytics**, when configured (see below).
+- **DataFast analytics** (see below).
 
 ```sh
 curl -H 'Accept: text/markdown' https://withingscli.com/
@@ -78,7 +78,7 @@ one exception is the version tag after a pinned action SHA on a `uses:` line.
 binding and checks the behaviour described above. New Worker behaviour gets
 its test first (see Rules in `CLAUDE.md`).
 
-There is no build step, no framework, and no external fonts, CSS or JS.
+There is no build step, no framework, and no external fonts or CSS. The Worker adds the DataFast script.
 
 ## Structure
 
@@ -104,7 +104,7 @@ wrangler.jsonc   # Worker config (name: withingscli, assets, vars, routes)
 
 ## First-time setup (owner)
 
-Three things are deliberately left blank because this is a new site:
+Cloudflare deployment requires the following settings.
 
 1. **Cloudflare account**: `account_id` is deliberately not pinned yet. Add
    `"account_id": "<32 hex chars>"` next to `"name"` in `wrangler.jsonc` (the
@@ -113,13 +113,11 @@ Three things are deliberately left blank because this is a new site:
 2. **Deploy token**: add the `CLOUDFLARE_API_TOKEN` repository secret (API
    token with "Workers Scripts: Edit" on that account). The `withingscli.com`
    zone must be on the same account for the custom-domain routes to attach.
-3. **DataFast**: create the site in DataFast and put its website id
-   (`dfid_...`) in `vars.DATAFAST_WEBSITE_ID` in `wrangler.jsonc`. That is the
-   only place the id lives. Do not reuse another site's id.
 
 ## Analytics (DataFast)
 
-Everything keys off `DATAFAST_WEBSITE_ID` in `wrangler.jsonc`. While it is
+The tracking ID for withingscli.com is configured in `vars.DATAFAST_WEBSITE_ID`
+in `wrangler.jsonc`. If it is
 empty (or anything that does not look like `dfid_` followed by letters and
 digits) the site runs with no analytics at all and otherwise behaves exactly
 the same. Once set, the Worker:
@@ -145,7 +143,7 @@ Goals `visit_github` (any github.com link) and `visit_akeemjenkins` fire from
 the click listener at the bottom of `index.html`; they queue harmlessly when
 no script is loaded.
 
-To try it locally: `npx wrangler dev --var DATAFAST_WEBSITE_ID:dfid_yourid`.
+To disable tracking locally, run `npx wrangler dev --var DATAFAST_WEBSITE_ID:disabled`.
 
 ## Deploy
 
