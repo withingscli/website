@@ -154,7 +154,8 @@ negotiation). The apex can serve a stale edge-cached copy for a minute or two
 after a deploy, so the smoke test retries (10 attempts, 15 seconds apart)
 before failing. The token needs "Workers Scripts: Edit" on the owner's
 account. It can also be run by hand from the Actions tab
-(`workflow_dispatch`). All actions are pinned to commit SHAs and kept current
+(`workflow_dispatch`). All actions are pinned to commit SHAs, and npm
+dependencies to exact versions with lockfile integrity hashes, all kept current
 by Dependabot, which checks GitHub Actions and npm dependencies weekly.
 
 ## Updating for a release

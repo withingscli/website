@@ -35,7 +35,9 @@ withingscli.com + www.
   stale edge-cached copy for a minute or two after a deploy). Don't deploy
   from a laptop.
 - GitHub Actions are pinned to full commit SHAs with the version in a
-  trailing comment; Dependabot bumps them weekly. Keep it that way.
+  trailing comment, and npm dependencies to exact versions in `package.json`
+  with integrity hashes in `package-lock.json`; Dependabot bumps them weekly.
+  Keep it that way.
 
 ## Design
 
