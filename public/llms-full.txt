@@ -2,7 +2,7 @@
 
 wcli, short for Withings CLI, is an agent-first command line tool and MCP server for the Withings Health Data API. The command is called `wcli` because it is quick to type; the project and its GitHub repository keep the name `withings`. A Withings scale, blood pressure monitor, sleep mat, or watch already keeps a record of your body over time. wcli hands that record to an AI agent (Claude, Codex, or any MCP client) as JSON it can parse, never prose it has to guess at.
 
-- Version: v0.3.2
+- Version: v0.4.1
 - License: Apache-2.0
 - Command: `wcli`
 - Platforms: macOS, Linux, Windows
@@ -11,7 +11,7 @@ wcli, short for Withings CLI, is an agent-first command line tool and MCP server
 
 Unofficial project. wcli is an independent, open-source CLI for the Withings Health Data API. It is not affiliated with, endorsed by, or sponsored by Withings. "Withings" is a trademark of its owner and is used here only to describe interoperability with the Withings API. This is not a medical device and does not give medical advice.
 
-Status: v0.3.2 is verified against Withings' published OpenAPI document and a strict local fake server. On 2 December 2026 the login and every decoded read command of v0.3.1 were also run against one live Withings account with a BodyFit scale; that account has no watch, sleep, blood pressure, ECG or stethoscope data, so those reads returned empty lists. The partner-only commands have not been run against a partner account.
+Status: v0.4.1 is verified against Withings' published OpenAPI document and a strict local fake server. On 2 December 2026 the login and every decoded read command of v0.3.1 were also run against one live Withings account with a BodyFit scale; that account has no watch, sleep, blood pressure, ECG or stethoscope data, so those reads returned empty lists. The partner-only commands have not been run against a partner account.
 
 Note for agents: run `wcli schema --summary` on the installed binary and treat the schema as the source of truth for command and flag names.
 
@@ -98,7 +98,7 @@ Raw only:
 
 Local commands:
 
-- `wcli auth login | status | refresh | logout`: Manage credentials.
+- `wcli auth login | begin | complete | status | refresh | logout`: Manage credentials.
 - `wcli doctor`: Onboarding diagnostics as JSON.
 - `wcli schema`: Emit the JSON manifest of all commands, flags, and exit codes.
 - `wcli mcp serve`: Run the MCP server on stdio.
@@ -203,7 +203,7 @@ $ wcli notify subscribe --appli 1 --callbackurl https://example.com/hook --dry-r
   "headers": {
     "Authorization": "Bearer <redacted>",
     "Content-Type": "application/x-www-form-urlencoded",
-    "User-Agent": "withings-cli/0.3.2"
+    "User-Agent": "withings-cli/0.4.1"
   },
   "params": {
     "action": "subscribe",
@@ -219,7 +219,7 @@ Run it before any mutating command and show the user the request.
 
 `wcli mcp serve` speaks the Model Context Protocol over stdio, using the credentials stored by `wcli auth login`. The decoded commands and the API endpoints become tools, driven by the same registry as the CLI and the schema manifest, so the three cannot drift apart. A failed tool call returns the same error envelope.
 
-wcli is listed in the official MCP Registry (https://registry.modelcontextprotocol.io) as `io.github.withingscli/wcli`. Each release also carries an MCP bundle, `wcli_X.Y.Z.mcpb`, for clients that install bundles. The bundle runs the read-only server and contains its own copy of `wcli`; install `wcli` and run `wcli auth login` from a terminal first.
+wcli is listed in the official MCP Registry (https://registry.modelcontextprotocol.io) as `io.github.withingscli/wcli`. Each release also carries an MCP bundle, `wcli_X.Y.Z.mcpb`, for clients that install bundles. The bundle runs the read-only server and contains its own copy of `wcli`; it asks for your app's client ID and secret, and you can log in from the chat (see Authentication).
 
 Claude Code:
 
@@ -248,7 +248,7 @@ Any other MCP client:
 
 Tool gating. A session starts read-only:
 
-- `wcli mcp serve`: public, read-only tools only (the decoded commands, the public read endpoints, login status, and version).
+- `wcli mcp serve`: public, read-only tools only (the decoded commands, the public read endpoints, login, login status, and version).
 - `wcli mcp serve --allow-write`: adds the mutating tools, such as notification subscriptions. Each one takes `dry_run`.
 - `wcli mcp serve --partner`: adds the partner-only endpoints, which need a Withings partner contract.
 
@@ -293,7 +293,7 @@ wcli's row is our own scoring of our own tool, by the same rules, and wcli was w
 
 wcli uses the OAuth2 authorization-code flow with your own Withings developer app. `wcli auth login` runs the browser consent step and stores tokens in the OS keyring; `wcli auth status` reports what is stored without printing a token; `wcli auth refresh` refreshes the access token now; `wcli auth logout` revokes the grant at Withings and removes the stored credentials. Access tokens last 3 hours and are refreshed automatically.
 
-Headless and remote machines: `wcli auth login --print-url` prints the authorize URL as JSON (it needs `WITHINGS_CLIENT_ID`). Have the user open it and approve, then run `wcli auth login --code '<the full redirected URL>'` (it needs `WITHINGS_CLIENT_SECRET`). The code in the redirect is valid for 30 seconds.
+Headless and remote machines: set `WITHINGS_CLIENT_ID` and `WITHINGS_CLIENT_SECRET`, then run `wcli auth begin`, which prints a link as JSON. Have the user open it on any device and approve. The page it lands on fails to load, which is expected. Run `wcli auth complete '<the full redirected URL>'` with that address within 30 seconds, because the code in it expires. Over MCP the same login is `withings_auth_begin` and `withings_auth_complete`.
 
 Demo user: Withings has no public test environment. The equivalent is its demo user, an account with dummy data: `wcli auth login --demo`. You still need a developer app, but no devices.
 
