@@ -7,22 +7,23 @@ import { fileURLToPath } from "node:url";
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 const scannedTrees = [
-  { directory: "public", extensions: [".html", ".svg"] },
+  { directory: "public", extensions: [".html", ".svg", ".js", ".css"] },
   { directory: "src", extensions: [".js"] },
   { directory: "test", extensions: [".js"] },
+  { directory: "scripts", extensions: [".mjs"] },
   { directory: ".github", extensions: [".yml", ".yaml"] },
 ];
-const scannedRootFiles = ["wrangler.jsonc", "package.json"];
+const scannedRootFiles = ["wrangler.jsonc", "package.json", "biome.json", ".htmlvalidate.json"];
 const skippedDirectories = new Set(["node_modules", ".git", ".wrangler"]);
 
 const keywordsBeforeRegex = new Set([
   "return", "typeof", "case", "in", "of", "void", "delete", "throw", "new", "else", "do", "yield", "await",
 ]);
 const punctuationBeforeRegex = "(,=:[!&|?{};+-*%<>~^}";
-const pinnedActionWithVersionTag = new RegExp("^\\s*(-\\s+)?uses:\\s+\\S+@[0-9a-f]{40} # v\\d+(\\.\\d+)*\\s*$");
+const pinnedActionWithVersionTag = /^\s*(-\s+)?uses:\s+\S+@[0-9a-f]{40} # v\d+(\.\d+)*\s*$/;
 
 const lineOf = (text, index) => text.slice(0, index).split("\n").length;
-const isWordCharacter = (character) => character !== undefined && new RegExp("[A-Za-z0-9_$]").test(character);
+const isWordCharacter = (character) => character !== undefined && /[A-Za-z0-9_$]/.test(character);
 const isWhitespace = (character) => character === " " || character === "\t" || character === "\n" || character === "\r";
 
 function endOfQuotedString(text, openingIndex) {
@@ -206,6 +207,8 @@ const findersByExtension = {
   ".html": findMarkupComments,
   ".svg": findMarkupComments,
   ".js": findJavaScriptComments,
+  ".mjs": findJavaScriptComments,
+  ".css": findStylesheetComments,
   ".jsonc": findJavaScriptComments,
   ".json": findJavaScriptComments,
   ".yml": findYamlComments,
@@ -239,6 +242,10 @@ test("hand-written files contain no comments", () => {
     "public/index.html",
     "public/404.html",
     "public/favicon.svg",
+    "public/site.css",
+    "public/site.js",
+    "public/shaders.js",
+    "scripts/build-body.mjs",
     "src/index.js",
     "test/no-comments.test.js",
     ".github/workflows/deploy.yml",
