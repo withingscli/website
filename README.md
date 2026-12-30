@@ -220,7 +220,8 @@ tests every pull request, then uploads the branch as a Worker *version* with
 live site. The version gets its own `workers.dev` address, which the workflow
 checks and posts on the pull request. It needs `"preview_urls": true` in
 `wrangler.jsonc`; `workers_dev` stays off, so production is served only from
-the custom domains. Previews run with DataFast disabled. Pull requests from
+the custom domains. An upload does not apply that setting to the Worker, so the
+workflow turns version URLs on first if they are off. Previews run with DataFast disabled. Pull requests from
 forks and from Dependabot get no preview, because they cannot read the
 Cloudflare token.
 

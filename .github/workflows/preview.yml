@@ -52,6 +52,21 @@ jobs:
 
       - run: npm ci
 
+      - name: Turn on version URLs if they are off
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/withingscli/subdomain"
+          auth="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
+          current=$(curl -sS --fail-with-body -H "$auth" "$api")
+          echo "before: $(jq -c .result <<<"$current")"
+          if [ "$(jq -r .result.previews_enabled <<<"$current")" != "true" ]; then
+            wanted=$(jq -c '{enabled: .result.enabled, previews_enabled: true}' <<<"$current")
+            updated=$(curl -sS --fail-with-body -X POST -H "$auth" -H 'Content-Type: application/json' --data "$wanted" "$api")
+            echo "after: $(jq -c .result <<<"$updated")"
+          fi
+
       - name: Upload a version without deploying it
         id: upload
         env:
