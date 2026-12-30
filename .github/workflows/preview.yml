@@ -1,0 +1,109 @@
+name: Preview
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: npm test
+
+  preview:
+    needs: check
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Turn on version URLs if they are off
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/withingscli/subdomain"
+          auth="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
+          current=$(curl -sS --fail-with-body -H "$auth" "$api")
+          echo "before: $(jq -c .result <<<"$current")"
+          if [ "$(jq -r .result.previews_enabled <<<"$current")" != "true" ]; then
+            wanted=$(jq -c '{enabled: .result.enabled, previews_enabled: true}' <<<"$current")
+            updated=$(curl -sS --fail-with-body -X POST -H "$auth" -H 'Content-Type: application/json' --data "$wanted" "$api")
+            echo "after: $(jq -c .result <<<"$updated")"
+          fi
+
+      - name: Upload a version without deploying it
+        id: upload
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          ALIAS: pr-${{ github.event.pull_request.number }}
+          COMMIT: ${{ github.event.pull_request.head.sha }}
+        run: |
+          npx wrangler versions upload --preview-alias "$ALIAS" --tag "$ALIAS" \
+            --message "$COMMIT" --var DATAFAST_WEBSITE_ID:disabled | tee upload.log
+          url=$(grep -oE "https://$ALIAS-[a-z0-9.-]+\.workers\.dev" upload.log | head -1)
+          if [ -z "$url" ]; then
+            echo "::error::wrangler printed no preview URL"
+            exit 1
+          fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - name: Check that the preview answers
+        env:
+          URL: ${{ steps.upload.outputs.url }}
+        run: |
+          for i in $(seq 1 12); do
+            if curl -fsS -H 'Accept: text/html' "$URL/" | grep -q 'id="stage-view"'; then
+              echo "$URL is up"; exit 0
+            fi
+            echo "attempt $i: not up yet, retrying in 5s"; sleep 5
+          done
+          echo "::error::$URL does not answer"
+          exit 1
+
+      - name: Post the link on the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          URL: ${{ steps.upload.outputs.url }}
+          COMMIT: ${{ github.event.pull_request.head.sha }}
+        run: |
+          body="Cloudflare preview: $URL (commit ${COMMIT:0:7})"
+          gh pr comment "$NUMBER" --body "$body" --edit-last --create-if-none

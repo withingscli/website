@@ -7,10 +7,12 @@ withingscli.com + www.
 
 ## Layout
 
-- `public/` is the whole site: `index.html`, `404.html`, `llms.txt`,
-  `llms-full.txt`, `robots.txt`, `sitemap.xml`, `.well-known/api-catalog`,
-  `favicon.svg`, `og.svg` + `og.png`. No build step, no framework, no external
-  fonts/CSS/JS. The only server code is `src/index.js`, a fetch handler that
+- `public/` is the whole site: `index.html`, `site.css`, the ES modules
+  (`site.js`, `body.js`, `shaders.js`, `anatomy.js`, `figures.js`, `demos.js`,
+  `maths.js`), `body.bin`, `fonts/`, `404.html`, `llms.txt`, `llms-full.txt`,
+  `robots.txt`, `sitemap.xml`, `.well-known/api-catalog`, `favicon.svg`,
+  `og.svg` + `og.png`. No build step, no framework, nothing loaded from another
+  host. README, "The living body", explains the WebGL stage. The only server code is `src/index.js`, a fetch handler that
   (1) answers `Accept: text/markdown` on `/` with `llms-full.txt` as
   `text/markdown` (plus `x-markdown-tokens`, `Vary: Accept`) and a markdown
   404 elsewhere, (2) adds RFC 8288 `Link` headers to the homepage and the
@@ -26,7 +28,7 @@ withingscli.com + www.
   1.0.7 silently drops all events on Workers) and injects the pageview
   script into HTML. Never hardcode the id in `index.html`, and never reuse
   another site's id. Goals `visit_github` and `visit_akeemjenkins` fire from
-  the click listener at the bottom of `index.html`.
+  the click listener in `site.js`.
 - `account_id` is not pinned in `wrangler.jsonc` yet; CI falls back to the
   `CLOUDFLARE_ACCOUNT_ID` repository variable.
 - Deploy: CI only. `.github/workflows/deploy.yml` deploys on every push to
@@ -34,6 +36,8 @@ withingscli.com + www.
   secret, then smoke-tests the live site with retries (the apex can serve a
   stale edge-cached copy for a minute or two after a deploy). Don't deploy
   from a laptop.
+- Pull requests: `.github/workflows/preview.yml` lints, tests, uploads a
+  version without deploying it and posts its `workers.dev` address.
 - GitHub Actions are pinned to full commit SHAs with the version in a
   trailing comment, and npm dependencies to exact versions in `package.json`
   with integrity hashes in `package-lock.json`; Dependabot bumps them weekly.
@@ -41,22 +45,36 @@ withingscli.com + www.
 
 ## Design
 
-- Concept: a chart recorder. Light theme is the paper strip (red grid, black
-  ink); dark theme is the bedside monitor (green phosphor on black). Terminal
-  blocks are the monitor in both themes. Sections are "channels".
-- Colours are CSS variables at the top of `index.html`; the dark set appears
-  twice (system preference and the manual `data-theme="dark"` toggle), so
-  change both. `404.html` carries a small copy of the same tokens.
-- The chart-paper background is 8px minor squares and 40px major squares.
-  The small mono labels imitate the print on a recorder strip. On narrow
-  screens tables become stacked records instead of scrolling sideways.
+- Concept: a living body on a chart recorder. The page opens at night with a
+  figure made of JSON characters on a scale; the paper under it is the strip
+  chart, and its heartbeat drives the trace. Four channels (scale, heart,
+  sleep, movement) move the camera and pose the body. The reference sections
+  are the paper strip (red grid, black ink) in the light theme and the bedside
+  monitor (green phosphor) in the dark one. The stage, the MCP section and the
+  close are night in both themes.
+- Two signal colours: phosphor green is the body and the interface, red is
+  blood (heart, pulse wave, ECG, progress line). Each figure adds one palette
+  from `COLOURS` in `body.js`.
+- Type: Mona Sans (headlines wide, weight 320 against 760-800) and Geist Mono
+  for code and small labels.
+- CSS variables sit at the top of `site.css`; the dark set appears twice (system
+  preference, and the block shared by the manual toggle and the night
+  sections), so change both.
+- Everything drawn on the stage must come from numbers in `demos.js` that the
+  page also prints or describes. Label it as example data; never present it
+  as a real reading.
+- Every loop needs a stop: off screen, hidden tab, Pause button and
+  `prefers-reduced-motion`. The page must read fully without JavaScript.
 - Theme: an inline script in `<head>` applies a saved choice before first
   paint; the toggle follows the system preference until the visitor picks
   one, then stores it in `localStorage`.
-- Charts are hand-written inline SVG with example data. Label example data
-  as such; never present it as a real reading.
-- `og.png` is `og.svg` rendered at 1200x630 (headless Chrome
-  `--screenshot --window-size=1200,630`). Re-render after editing the SVG.
+- On narrow screens tables become stacked records instead of scrolling
+  sideways, and each scene uses its `tallView` camera.
+- The comparison plot is drawn by `site.js` from the `data-*` attributes of the
+  table rows, so the table stays the only source.
+- `og.png` is `og.svg` rendered at 1200x630 from a local server (headless
+  Chrome), because the SVG loads the fonts and `body-still.webp` by path.
+  Re-render after editing the SVG.
 
 ## Copy rules
 
@@ -108,7 +126,7 @@ withingscli.com + www.
    outputs (the `wcli weight` no-credentials envelope and the
    `notify subscribe --dry-run` request, whose User-Agent carries the
    version), the MCP gating table (`wcli mcp serve --help`), the install
-   platforms (the tap README and `.goreleaser.yaml`), the install command
+   platforms (the tap README and `.goreleaser.yaml`), the command
    in `og.svg` (re-render `og.png`), and the status note
 6. Commit and push to `main`; confirm the Deploy workflow is green
 
@@ -122,8 +140,8 @@ withingscli.com + www.
   GitHub Action SHA (`uses: owner/action@<sha> # v1.2.3`), which Dependabot
   rewrites. `npm test` fails if any other comment exists; do not weaken it.
 - **Test-driven development.** Any behaviour added to `src/index.js` gets a
-  test in `test/` written first, seen failing, then made to pass. `npm test`
-  runs before every deploy.
+  test in `test/` written first, seen failing, then made to pass. `npm run lint`
+  and `npm test` run on every pull request and before every deploy.
 
 - **After every push to main: check the README and update it in the same
   sitting.** A push is not done until the README is verified current.

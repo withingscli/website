@@ -8,6 +8,8 @@
     "not_found_handling": "404-page",
     "run_worker_first": true
   },
+  "workers_dev": false,
+  "preview_urls": true,
   "vars": {
     "DATAFAST_WEBSITE_ID": "dfid_ZWMIhgWvKkWXUog88egCq"
   },

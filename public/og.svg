@@ -1,24 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <style>
+    @font-face { font-family: "Mona Sans"; src: url("/fonts/mona-sans.woff2") format("woff2"); font-weight: 200 900; font-stretch: 75% 125%; }
+    @font-face { font-family: "Geist Mono"; src: url("/fonts/geist-mono.woff2") format("woff2"); font-weight: 100 900; }
+    .big { font: 800 136px "Mona Sans", "Helvetica Neue", Arial, sans-serif; font-stretch: 118%; letter-spacing: -0.045em; fill: #f3fff9; }
+    .mono { font: 500 21px "Geist Mono", Menlo, monospace; fill: #d6eadf; }
+  </style>
   <defs>
-    <pattern id="minor" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M12 0H0V12" fill="none" stroke="#5fe3a1" stroke-opacity=".07"/></pattern>
-    <pattern id="major" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M60 0H0V60" fill="none" stroke="#5fe3a1" stroke-opacity=".16"/></pattern>
+    <linearGradient id="fade"><stop offset="0" stop-color="#000"/><stop offset=".28" stop-color="#fff"/><stop offset=".72" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
+    <mask id="sides"><rect x="150" width="900" height="630" fill="url(#fade)"/></mask>
   </defs>
-  <rect width="1200" height="630" fill="#060b09"/>
-  <rect width="1200" height="630" fill="url(#minor)"/>
-  <rect width="1200" height="630" fill="url(#major)"/>
-  <g font-family="ui-monospace, SF Mono, Menlo, Consolas, monospace">
-    <rect x="72" y="66" width="52" height="52" rx="11" fill="#0d1612" stroke="#1d2c26"/>
-    <path d="M79 95h9l4-11 6.500 21 5-14.500 2.500 5H113" fill="none" stroke="#5fe3a1" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="140" y="102" font-size="30" font-weight="600" fill="#e2f2ea">wcli</text>
-    <text x="1128" y="102" font-size="20" fill="#86a297" text-anchor="end" letter-spacing="3">UNOFFICIAL · APACHE-2.0</text>
-    <text x="72" y="566" font-size="26" fill="#d6eadf"><tspan fill="#5fe3a1">$ </tspan>brew install withingscli/withings/wcli</text>
+  <rect width="1200" height="630" fill="#04080a"/>
+  <g class="big">
+    <text x="44" y="196">Your</text>
+    <text x="44" y="314">body,</text>
+    <text x="1160" y="196" text-anchor="end">as</text>
+    <text x="1160" y="314" text-anchor="end">JSON.</text>
   </g>
-  <g font-family="-apple-system, Helvetica Neue, Helvetica, Arial, sans-serif" fill="#e2f2ea">
-    <text x="70" y="232" font-size="84" font-weight="300" letter-spacing="-3">Every reading,</text>
-    <text x="70" y="326" font-size="84" font-weight="600" letter-spacing="-3">on the record</text>
-    <text x="70" y="420" font-size="84" font-weight="300" letter-spacing="-3">for your agent.</text>
-  </g>
-  <path d="M700 250L1128 420" stroke="#f0c36a" stroke-width="2" stroke-dasharray="7 7" fill="none"/>
-  <polyline fill="none" stroke="#5fe3a1" stroke-width="3.500" stroke-linejoin="round" stroke-linecap="round" points="700,240 724,225 748,263 772,275 796,259 820,288 844,308 868,276 892,276 916,302 940,284 964,279 988,322 1012,329 1036,311 1060,338 1084,348 1108,400 1128,425"/>
-  <circle cx="1128" cy="425" r="9" fill="#f0c36a" stroke="#060b09" stroke-width="3"/>
+  <image mask="url(#sides)" href="/body-still.webp" x="150" y="0" width="900" height="630" preserveAspectRatio="xMidYMid slice" style="mix-blend-mode: screen"/>
+  <rect x="44" y="38" width="40" height="40" rx="9" fill="#0d1f18"/>
+  <path d="M49 60.5h7.5l3.1-8.7 5 16.2 3.7-11.2 1.9 3.7H73" fill="none" stroke="#5fe3a1" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+  <text class="mono" x="98" y="65" font-weight="600">wcli</text>
+  <text class="mono" x="1156" y="65" text-anchor="end" fill-opacity=".7">unofficial, Apache-2.0</text>
+  <text class="mono" x="44" y="560" fill-opacity=".8">CLI + MCP server for the</text>
+  <text class="mono" x="44" y="590" fill-opacity=".8">Withings Health Data API</text>
+  <text class="mono" x="1156" y="590" text-anchor="end"><tspan fill="#5fe3a1">$ </tspan>wcli weighins --latest</text>
 </svg>

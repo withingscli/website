@@ -66,25 +66,42 @@ reasoning behind `src/index.js` and `wrangler.jsonc` is written here.
 ```sh
 npm install
 npm run dev      # local preview at http://localhost:8787
-npm test         # comment guard + Worker behaviour tests (node --test)
+npm run lint     # Biome (JS, CSS, JSON) + html-validate (HTML)
+npm test         # comment guard, page and Worker tests (node --test)
 ```
 
 `npm test` uses Node's built-in test runner and needs no extra dependencies.
 `test/no-comments.test.js` fails, listing `file:line`, if any hand-written
-file (`public/**/*.html`, `public/**/*.svg`, `src/**/*.js`, `test/**/*.js`,
-`.github/**/*.yml`, `wrangler.jsonc`, `package.json`) contains a comment; the
+file (HTML, SVG, JS and CSS in `public/`, `src/**/*.js`, `test/**/*.js`,
+`scripts/**/*.mjs`, `.github/**/*.yml`, `wrangler.jsonc`, `package.json` and
+the lint configs) contains a comment; the
 one exception is the version tag after a pinned action SHA on a `uses:` line.
 `test/worker.test.js` calls the Worker's fetch handler with a stub `ASSETS`
 binding and checks the behaviour described above. New Worker behaviour gets
-its test first (see Rules in `CLAUDE.md`).
+its test first (see Rules in `CLAUDE.md`). `test/site.test.js` checks that
+every local file the page asks for exists, that nothing loads from another
+host, and that each drawing in the hero uses the numbers in the JSON printed
+beside it.
 
-There is no build step, no framework, and no external fonts or CSS. The Worker adds the DataFast script.
+There is no build step, no framework, and nothing loaded from another host;
+fonts are self-hosted. The Worker adds the DataFast script.
 
 ## Structure
 
 ```
 public/
-  index.html     # the site (JSON-LD, llms link tags, light + dark themes)
+  index.html     # the page (JSON-LD, llms link tags)
+  site.css       # all styles, light + dark themes, fonts
+  site.js        # arrival, terminal demos, scroll chapters, plot, copy buttons
+  body.js        # the WebGL2 stage: camera, heartbeat, particles, bloom
+  shaders.js     # GLSL for the stage
+  anatomy.js     # unpacks body.bin, poses it (stand, float, run), grows vessels
+  figures.js     # data in, points out: gauges, ECG trace, hypnogram, skyline
+  demos.js       # example data, the JSON shown, and what each command draws
+  maths.js       # vectors, matrices, quaternions
+  body.bin       # the body mesh, packed (see below)
+  body-still.webp # still image for no JavaScript or no WebGL
+  fonts/         # Mona Sans and Geist Mono (OFL.txt)
   404.html       # not-found page
   llms.txt       # AI discovery: markdown index of the site (llmstxt.org)
   llms-full.txt  # AI discovery: full content; also the homepage's markdown
@@ -96,11 +113,48 @@ public/
     api-catalog  # RFC 9727 linkset (served as application/linkset+json)
 src/
   index.js       # thin Worker: markdown negotiation, Link headers, DataFast
+scripts/
+  build-body.mjs # packs body.bin from the MakeHuman base mesh
 test/
   no-comments.test.js  # fails on any comment in a hand-written file
+  compare.test.js      # page and llms-full.txt carry the same comparison
+  site.test.js         # local files exist, drawings match their JSON
   worker.test.js       # behaviour of the Worker's fetch handler
+biome.json, .htmlvalidate.json # lint configuration
 wrangler.jsonc   # Worker config (name: withingscli, assets, vars, routes)
 ```
+
+## The living body
+
+The page opens with a human figure made of JSON characters, standing on a
+scale on a strip of chart paper. It is hand-written WebGL2 with no runtime
+dependency.
+
+- **One stage.** `createStage()` owns a single canvas and context. `site.js`
+  mounts it behind the hero and the four channels, then moves it to the
+  closing section. Each section names a scene in `demos.js` (camera, pose,
+  figure, colours, heart rate); `setView()` and `show()` glide between them.
+- **Data in, points out.** `figures.js` turns numbers into particle targets.
+  The hero prints the JSON and draws from the same constants, and
+  `test/site.test.js` fails if the two drift. All of it is example data and
+  the page says so.
+- **Arrival.** The flatline is CSS. When `body.bin` has loaded the page gets
+  the class `arrived` and `start()` runs the shockwave and the scan.
+- **Fallbacks.** `prefers-reduced-motion` gets one still frame per scene and
+  no loops. Without WebGL2 or JavaScript the page shows `body-still.webp`.
+  Every loop stops off screen, in a hidden tab, or with the Pause button. On
+  a slow GPU the stage lowers its own resolution.
+- **The mesh.** `body.bin` is gzip: a 12-byte header (vertex, quad and bone
+  counts), bone joints as float32, then delta-coded int16 positions, bone
+  indices with weights, and delta-coded quad corners. It is an average of the
+  male and female young-adult targets of
+  [MakeHuman](https://github.com/makehumancommunity/makehuman), whose assets
+  are CC0. To rebuild it, download `base.obj`, `default.mhskel`,
+  `default_weights.mhw` and the `.target` files named in the script into one
+  directory and run `node scripts/build-body.mjs <directory>`.
+- **Still and social card.** `body-still.webp` is a screenshot of the stage on
+  black. `og.svg` places it between the headline words and loads the fonts by
+  absolute path, so render it from a local server, not from `file://`.
 
 ## First-time setup (owner)
 
@@ -148,7 +202,7 @@ To disable tracking locally, run `npx wrangler dev --var DATAFAST_WEBSITE_ID:dis
 ## Deploy
 
 Pushing to `main` deploys. [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)
-runs `npm test` (a failure stops the deploy), then `wrangler deploy` with the `CLOUDFLARE_API_TOKEN` repository secret,
+runs `npm run lint` and `npm test` (a failure of either stops the deploy), then `wrangler deploy` with the `CLOUDFLARE_API_TOKEN` repository secret,
 then smoke-tests https://withingscli.com (HTML default, Link header, markdown
 negotiation). The apex can serve a stale edge-cached copy for a minute or two
 after a deploy, so the smoke test retries (10 attempts, 15 seconds apart)
@@ -157,6 +211,19 @@ account. It can also be run by hand from the Actions tab
 (`workflow_dispatch`). All actions are pinned to commit SHAs, and npm
 dependencies to exact versions with lockfile integrity hashes, all kept current
 by Dependabot, which checks GitHub Actions and npm dependencies weekly.
+
+### Pull request previews
+
+[`.github/workflows/preview.yml`](.github/workflows/preview.yml) lints and
+tests every pull request, then uploads the branch as a Worker *version* with
+`wrangler versions upload --preview-alias pr-<number>`. That never changes the
+live site. The version gets its own `workers.dev` address, which the workflow
+checks and posts on the pull request. It needs `"preview_urls": true` in
+`wrangler.jsonc`; `workers_dev` stays off, so production is served only from
+the custom domains. An upload does not apply that setting to the Worker, so the
+workflow turns version URLs on first if they are off. Previews run with DataFast disabled. Pull requests from
+forks and from Dependabot get no preview, because they cannot read the
+Cloudflare token.
 
 ## Updating for a release
 
@@ -175,5 +242,5 @@ When a new wcli version ships, update:
   `--dry-run` output and `wcli mcp serve --help` from the new binary, in
   `public/index.html`, `public/llms.txt` and `public/llms-full.txt` alike
 - the `User-Agent` in the dry-run output (`withings-cli/<version>`), the
-  install command in `public/og.svg`, and a re-rendered `public/og.png`
+  command shown in `public/og.svg`, and a re-rendered `public/og.png`
 - the status note (what the release was verified against)

@@ -100,7 +100,7 @@ const varyValues = (response) =>
 test("/ serves HTML by default with the RFC 8288 Link entries and Vary: Accept", async () => {
   const { response, body } = await askAsHuman("/");
   assert.equal(response.status, 200);
-  assert.match(response.headers.get("Content-Type"), new RegExp("^text/html"));
+  assert.match(response.headers.get("Content-Type"), /^text\/html/);
   assert.equal(body, readPublic("index.html"));
   assert.ok(varyValues(response).includes("accept"));
   assert.deepEqual(response.headers.get("Link").split(", "), [
@@ -115,7 +115,7 @@ test("/ serves HTML by default with the RFC 8288 Link entries and Vary: Accept",
 
 test("wildcards alone never select markdown", async () => {
   const { response } = await askAsHuman("/", { accept: "*/*" });
-  assert.match(response.headers.get("Content-Type"), new RegExp("^text/html"));
+  assert.match(response.headers.get("Content-Type"), /^text\/html/);
 });
 
 test("/ with Accept: text/markdown returns llms-full.txt as markdown with a token estimate", async () => {
@@ -126,7 +126,7 @@ test("/ with Accept: text/markdown returns llms-full.txt as markdown with a toke
   assert.equal(body, markdown);
   assert.equal(response.headers.get("x-markdown-tokens"), String(Math.ceil(markdown.length / 4)));
   assert.ok(varyValues(response).includes("accept"));
-  assert.match(response.headers.get("Link"), new RegExp('rel="describedby"'));
+  assert.match(response.headers.get("Link"), /rel="describedby"/);
   assert.equal(response.headers.get("ETag"), null);
   assert.equal(response.headers.get("Content-Length"), null);
   assert.deepEqual(assets.requestedPaths, ["/llms-full.txt"]);
@@ -135,7 +135,7 @@ test("/ with Accept: text/markdown returns llms-full.txt as markdown with a toke
 test("an unknown path returns the 404 page with status 404", async () => {
   const { response, body } = await askAsHuman("/no-such-page");
   assert.equal(response.status, 404);
-  assert.match(response.headers.get("Content-Type"), new RegExp("^text/html"));
+  assert.match(response.headers.get("Content-Type"), /^text\/html/);
   assert.equal(body, readPublic("404.html"));
   assert.ok(varyValues(response).includes("accept"));
   assert.equal(response.headers.get("Link"), null);
@@ -145,7 +145,7 @@ test("an unknown path with Accept: text/markdown returns a markdown 404", async 
   const { response, body } = await askAsHuman("/no-such-page", { accept: "text/markdown" });
   assert.equal(response.status, 404);
   assert.equal(response.headers.get("Content-Type"), "text/markdown; charset=utf-8");
-  assert.match(body, new RegExp("^# 404"));
+  assert.match(body, /^# 404/);
   assert.ok(body.includes("https://withingscli.com/llms-full.txt"));
   assert.equal(response.headers.get("x-markdown-tokens"), String(Math.ceil(body.length / 4)));
   assert.ok(varyValues(response).includes("accept"));
@@ -154,7 +154,7 @@ test("an unknown path with Accept: text/markdown returns a markdown 404", async 
 test("a non-HTML asset passes through untouched under Accept: text/markdown", async () => {
   const { response, body } = await askAsHuman("/robots.txt", { accept: "text/markdown" });
   assert.equal(response.status, 200);
-  assert.match(response.headers.get("Content-Type"), new RegExp("^text/plain"));
+  assert.match(response.headers.get("Content-Type"), /^text\/plain/);
   assert.equal(body, readPublic("robots.txt"));
 });
 
@@ -191,7 +191,7 @@ test("with a DataFast id the pageview tag is injected into the head of HTML", as
   assert.equal(response.headers.get("ETag"), null);
   assert.equal(response.headers.get("Content-Length"), null);
   assert.ok(varyValues(response).includes("accept"));
-  assert.match(response.headers.get("Link"), new RegExp('rel="api-catalog"'));
+  assert.match(response.headers.get("Link"), /rel="api-catalog"/);
 
   const notFound = await askAsHuman("/no-such-page", { websiteId: datafastWebsiteId });
   assert.equal(notFound.response.status, 404);
